@@ -1,4 +1,3 @@
-# intentional-log: startup failures remain visible when no GUI error surface exists.
 #
 # gui/main_gui.py - Entry point for Build Package GUI interface
 #

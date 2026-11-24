@@ -1,4 +1,3 @@
-# intentional-log: the CLI adapter reports the requested commit result to stdout.
 #
 # core/commit_handler.py - Git stage/commit/push logic shared by GUI and CLI
 #

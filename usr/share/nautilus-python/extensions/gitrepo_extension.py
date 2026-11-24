@@ -1,5 +1,3 @@
-# intentional-log: extension load and launch failures are only observable via Nautilus logs.
-
 """
 GitRepo - Nautilus Extension
 Adds a context menu option to open Git repositories in GitRepo application.

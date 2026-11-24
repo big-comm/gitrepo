@@ -1,4 +1,3 @@
-# intentional-log: this module is the explicit console fallback for GUI diagnostics.
 #
 # gui/gtk_logger.py - GTK Logger implementation for GUI interface
 #

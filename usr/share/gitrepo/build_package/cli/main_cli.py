@@ -1,4 +1,3 @@
-# intentional-log: CLI startup and fallback failures are user-facing output.
 #
 # cli/main_cli.py - Entry point for CLI interface
 #

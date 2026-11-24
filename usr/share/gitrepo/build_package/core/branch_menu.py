@@ -1,4 +1,3 @@
-# intentional-log: the CLI branch menu reports every outcome to the user.
 #
 # core/branch_menu.py - Interactive branch management for the CLI
 #

@@ -1,5 +1,3 @@
-# intentional-log: the fake child prints one line so the reader has something
-# to consume before it stalls; that is the condition under test.
 """Cancellation reaches the child that is actually running."""
 
 import subprocess
