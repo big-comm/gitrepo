@@ -225,3 +225,23 @@ def test_manjaro_mesa_needs_no_engine_check(tmp_path):
 
     assert _env(builder)["MESA"] == "manjaro"
     assert "grep -q swap_mesa" not in builder._build_setup_script()
+
+
+@pytest.mark.parametrize("kernel", ["big", "big73"])
+def test_secureboot_reaches_engine(tmp_path, kernel):
+    builder = _builder(tmp_path, kernel=kernel, secureboot=True)
+
+    assert _env(builder)["SECUREBOOT"] == "true"
+    # An engine that predates SECUREBOOT would build the unsigned loader without a word.
+    script = builder._build_setup_script()
+    assert "grep -q SECUREBOOT /root/gitrepo-build/iso-profiles/build-iso/build-iso.sh" in script
+    assert script.index("grep -q SECUREBOOT") < script.index("bash /root/gitrepo-build/iso-profiles/build-iso")
+
+
+@pytest.mark.parametrize("kernel,requested", [("big", False), ("lts", True)])
+def test_secureboot_off_unless_big_kernel(tmp_path, kernel, requested):
+    # The engine refuses SECUREBOOT with any kernel but a Big one.
+    builder = _builder(tmp_path, kernel=kernel, secureboot=requested)
+
+    assert _env(builder)["SECUREBOOT"] == "false"
+    assert "grep -q SECUREBOOT" not in builder._build_setup_script()

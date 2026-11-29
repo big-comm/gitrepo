@@ -26,6 +26,7 @@ from gitrepo.build_iso.core.config import (
     VALID_MESA,
     edition_display_name,
     kernel_display_name,
+    uses_secureboot,
 )
 from gitrepo.build_iso.core.big_kernels import local_kernel_choices, read_big_kernels
 from gitrepo.build_iso.core.profile_catalog import ProfileCatalogResult, load_profile_catalog
@@ -238,6 +239,22 @@ class BuildWidget(Gtk.Box):
         )
         expander.add_row(self.kernel_row)
 
+        # Big kernels only: the signed loader starts no other kernel.
+        self.secureboot_row = Adw.SwitchRow()
+        self.secureboot_row.set_title(_("Big Secure Boot"))
+        self.secureboot_row.set_subtitle(_("Boots with Secure Boot on, through the signed BigLinux loader"))
+        self.secureboot_row.add_suffix(
+            help_button(
+                _("Big Secure Boot"),
+                _(
+                    "On, the image boots through shim and the GRUB signed by BigLinux, with Secure Boot on or "
+                    "off in the firmware. Off, the image keeps the unsigned GRUB and boots only with Secure "
+                    "Boot off. Either way the system installs and runs the Big kernel."
+                ),
+            )
+        )
+        expander.add_row(self.secureboot_row)
+
         self._mesa_keys = list(VALID_MESA)
         self.mesa_row = Adw.ComboRow()
         self.mesa_row.set_title(_("Video Driver"))
@@ -392,6 +409,7 @@ class BuildWidget(Gtk.Box):
         ):
             row.connect("notify::selected", lambda *_args: self._update_summary())
         self.community_testing_row.connect("notify::active", lambda *_args: self._update_summary())
+        self.secureboot_row.connect("notify::active", lambda *_args: self._update_summary())
         self.biglinux_branch_row.connect("notify::selected", self._on_biglinux_branch_changed)
         self.output_row.connect("changed", lambda *_args: self._update_summary())
         self._update_summary()
@@ -443,11 +461,17 @@ class BuildWidget(Gtk.Box):
             )
         elif self.community_testing_row.get_active():
             branches.append(_("Community Testing"))
+        kernel = self._get_selected_kernel()
+        # The only owner of the switch's visibility: it follows the kernel row.
+        self.secureboot_row.set_visible(uses_secureboot(kernel, True))
+        summary = _("{0} • {1} • kernel {2}")
+        if self._uses_secureboot():
+            summary = _("{0} • {1} • kernel {2} • Secure Boot")
         self.summary_label.set_text(
-            _("{0} • {1} • kernel {2}").format(
+            summary.format(
                 VALID_DISTROS.get(distro, distro),
                 edition_display_name(self._get_selected_edition()),
-                kernel_display_name(self._get_selected_kernel(), self._current_big),
+                kernel_display_name(kernel, self._current_big),
             )
         )
         self.summary_detail.set_text(
@@ -486,6 +510,7 @@ class BuildWidget(Gtk.Box):
         self.output_row.set_text(self.settings.output_dir)
 
         self.community_testing_row.set_active(self.settings.community_testing)
+        self.secureboot_row.set_active(self.settings.secureboot)
 
         # Community branch visibility
         self._update_community_branch_visibility()
@@ -808,6 +833,9 @@ class BuildWidget(Gtk.Box):
             return self._kernel_keys[idx]
         return DEFAULT_KERNEL
 
+    def _uses_secureboot(self) -> bool:
+        return uses_secureboot(self._get_selected_kernel(), self.secureboot_row.get_active())
+
     def _get_selected_mesa(self):
         idx = self.mesa_row.get_selected()
         if 0 <= idx < len(self._mesa_keys):
@@ -904,6 +932,7 @@ class BuildWidget(Gtk.Box):
             "edition": self._get_selected_edition(),
             "kernel": self._get_selected_kernel(),
             "mesa": self._get_selected_mesa(),
+            "secureboot": self._uses_secureboot(),
             "branches": {
                 "manjaro": self._get_selected_branch(self.manjaro_branch_row),
                 "biglinux": self._get_selected_branch(self.biglinux_branch_row),
@@ -925,6 +954,7 @@ class BuildWidget(Gtk.Box):
                 ("general", "edition"): config["edition"],
                 ("general", "kernel"): config["kernel"],
                 ("general", "mesa"): config["mesa"],
+                ("general", "secureboot"): self.secureboot_row.get_active(),
                 ("general", "branches"): config["branches"],
                 ("general", "community_testing"): self.community_testing_row.get_active(),
                 ("general", "output_dir"): config["output_dir"],

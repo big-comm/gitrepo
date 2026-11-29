@@ -31,6 +31,8 @@ class Settings:
             },
             # BigLinux only: [community-testing] above the BigLinux repositories.
             "community_testing": False,
+            # Big kernels only: the engine's SECUREBOOT, the signed EFI loader.
+            "secureboot": False,
             "output_dir": DEFAULT_OUTPUT_DIR,
         },
         "container": {
@@ -280,6 +282,10 @@ class Settings:
     @property
     def community_testing(self) -> bool:
         return cast(bool, self.get("general", "community_testing", default=False))
+
+    @property
+    def secureboot(self) -> bool:
+        return cast(bool, self.get("general", "secureboot", default=False))
 
     @property
     def output_dir(self) -> str:

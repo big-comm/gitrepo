@@ -35,6 +35,7 @@ from gitrepo.build_iso.config import (
     VALID_MESA,
     VALID_ORGANIZATIONS,
     kernel_display_name,
+    uses_secureboot,
 )
 from gitrepo.build_iso.core.big_kernels import local_kernel_choices, read_big_kernels
 from gitrepo.build_iso.git_utils import GitUtils
@@ -79,6 +80,8 @@ class BuildISO:
         self.tmate = self.args.tmate
         # BigLinux local builds only; the remote workflows do not take it.
         self.community_testing = self.args.community_testing
+        # Local builds with a Big kernel only, like the kernel itself.
+        self.secureboot = self.args.secureboot
 
         # Local build attributes
         self.build_mode = None  # 'local' or 'remote'
@@ -167,6 +170,12 @@ class BuildISO:
             "--community-testing",
             action="store_true",
             help=_("Add community-testing above the BigLinux repositories (BigLinux local builds)"),
+        )
+
+        parser.add_argument(
+            "--secureboot",
+            action="store_true",
+            help=_("Boot the image through the signed BigLinux loader (local builds with a Big kernel)"),
         )
 
         args = parser.parse_args()
@@ -404,6 +413,21 @@ class BuildISO:
         self.mesa = VALID_MESA[result[0]]
         return True
 
+    def get_secureboot(self) -> bool:
+        """Ask whether an image with a Big kernel boots through the signed loader"""
+        if not uses_secureboot(self.kernel, True):
+            return True
+        result = self.menu.show_menu(
+            _("Boot the image through the signed {0} loader?").format("[yellow]Big Secure Boot[/]"),
+            [_("No"), _("Yes"), _("Back")],
+        )
+
+        if result is None or result[0] == 2:
+            return False
+
+        self.secureboot = result[0] == 1
+        return True
+
     def get_debug(self) -> bool:
         """Select whether to enable TMATE debug session"""
         result = self.menu.show_menu(_("Enable TMATE debug session?"), [_("No"), _("Yes"), _("Back")])
@@ -479,6 +503,7 @@ class BuildISO:
             (_("Community Testing"), _("Yes") if self._uses_community_testing() else _("No")),
             (_("Kernel"), kernel_display_name(self.kernel)),
             (_("Video Driver"), MESA_DISPLAY_NAMES[self.mesa]),
+            (_("Big Secure Boot"), _("Yes") if self._uses_secureboot() else _("No")),
             (_("Output Directory"), self.output_dir),
             (_("Release Tag"), tag),
         ]
@@ -511,6 +536,7 @@ class BuildISO:
             "community_testing": self._uses_community_testing(),
             "kernel": self.kernel,
             "mesa": self.mesa,
+            "secureboot": self._uses_secureboot(),
             "iso_profiles_repo": self.iso_profiles_repo,
             "build_dir": self.build_dir,
             "output_dir": self.output_dir,
@@ -521,6 +547,9 @@ class BuildISO:
 
     def _uses_community_testing(self) -> bool:
         return bool(self.community_testing) and self.distroname == "biglinux"
+
+    def _uses_secureboot(self) -> bool:
+        return uses_secureboot(self.kernel, bool(self.secureboot))
 
     def resume_and_build(self) -> bool:
         """Display build summary and trigger workflow if confirmed"""
@@ -666,7 +695,12 @@ class BuildISO:
 
     def _complete_selected_build(self) -> bool:
         if self.build_mode == BUILD_MODE_LOCAL:
-            return self.get_mesa() and self.get_output_directory() and self.resume_and_build_local()
+            return (
+                self.get_mesa()
+                and self.get_secureboot()
+                and self.get_output_directory()
+                and self.resume_and_build_local()
+            )
         return self.get_debug() and self.resume_and_build()
 
     def run(self):

@@ -90,6 +90,11 @@ def kernel_display_name(kernel: str, current_big: str = "") -> str:
     return kernel
 
 
+def uses_secureboot(kernel: str, requested: bool) -> bool:
+    """Whether a build boots through the signed BigLinux loader, which starts only a Big kernel."""
+    return requested and kernel.startswith("big")
+
+
 def _big_series_version(series: str) -> str:
     # The package squashes the version: big73 is 7.3, as long as the major is one digit.
     return f"{series[3]}.{series[4:]}"

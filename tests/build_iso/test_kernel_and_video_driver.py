@@ -191,3 +191,23 @@ def test_saved_kernel_survives_new_default(tmp_path):
     settings = Settings(config_file=str(config_file))
 
     assert (settings.kernel, settings.mesa) == ("lts", "big")
+
+
+@pytest.mark.parametrize("pick,secureboot", [(0, False), (1, True)])
+def test_terminal_secureboot_choice(pick, secureboot):
+    builder = SimpleNamespace(menu=Menu(pick), kernel="big73", secureboot=False)
+
+    assert cli.BuildISO.get_secureboot(builder) is True
+    assert builder.secureboot is secureboot
+
+
+def test_terminal_secureboot_skipped_without_big():
+    builder = SimpleNamespace(menu=Menu(1), kernel="lts", secureboot=False)
+
+    assert cli.BuildISO.get_secureboot(builder) is True
+    assert builder.menu.options is None
+    assert builder.secureboot is False
+
+
+def test_fresh_settings_leave_secureboot_off(tmp_path):
+    assert Settings(config_file=str(tmp_path / "settings.json")).secureboot is False

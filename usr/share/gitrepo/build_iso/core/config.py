@@ -24,6 +24,7 @@ from gitrepo.build_iso.config import (
     VALID_BRANCHES,
     edition_display_name,
     kernel_display_name,
+    uses_secureboot,
 )
 
 
@@ -37,6 +38,7 @@ __all__ = [
     "BRANCH_DISPLAY_NAMES",
     "edition_display_name",
     "kernel_display_name",
+    "uses_secureboot",
     "BUILD_ENGINE_REPO",
     "CONFIG_DIR",
     "CONFIG_FILE",
