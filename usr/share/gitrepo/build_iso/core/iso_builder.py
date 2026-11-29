@@ -635,7 +635,7 @@ grep -q swap_mesa {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The bui
         if self.secureboot:
             # An engine older than SECUREBOOT ignores it and builds an unsigned loader.
             parts.append(f"""
-grep -q SECUREBOOT {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support Secure Boot yet." >&2; exit 1; }}
+grep -qF 'SECUREBOOT:-false' {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support Secure Boot yet." >&2; exit 1; }}
 """)
 
         if self._uses_local_profiles():
