@@ -31,7 +31,7 @@ def test_the_token_dialog_opens_with_a_hidden_token_field(gtk, monkeypatch):
     from gitrepo.build_package.gui.repository_actions import RepositoryActionsMixin
 
     presented = []
-    monkeypatch.setattr(Adw.MessageDialog, "present", lambda dialog: presented.append(dialog))
+    monkeypatch.setattr(Adw.AlertDialog, "present", lambda dialog, _parent=None: presented.append(dialog))
 
     class Window(RepositoryActionsMixin, Gtk.Window):
         build_package = type("Bp", (), {"organization": "biglinux"})()
