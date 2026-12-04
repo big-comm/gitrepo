@@ -1,4 +1,3 @@
-# intentional-log: this CLI owner renders prompts, help, and summaries to stdout.
 #
 # build_package.py - Main class for package management
 
@@ -77,6 +76,9 @@ class BuildPackage:
                 self.logger.log("yellow", _("🔍 DRY-RUN MODE: No operations will be executed"))
         else:
             self.dry_run_mode = False
+        self.assume_yes = self.args.yes
+        # Shell completion adds a trailing slash to a directory name.
+        self.package_choice = [directory.rstrip("/") for directory in self.args.packages or []] or None
 
         # Configure environment
         self.setup_environment()
@@ -150,7 +152,7 @@ class BuildPackage:
 
     def branch_types(self) -> tuple:
         """Repositories every chosen destination publishes to."""
-        everywhere = ("testing", "stable", "priority", "extra")
+        everywhere = VALID_BRANCHES
         for organization in self.publish_targets():
             allowed = DESTINATION_BRANCHES.get(organization, everywhere)
             everywhere = tuple(kind for kind in everywhere if kind in allowed)
@@ -268,7 +270,7 @@ class BuildPackage:
 
         return _bump(self, commit_message, explicit_type)
 
-    def build_aur_package(self):
+    def build_aur_package(self) -> bool:
         """Triggers workflow to build an AUR package"""
         # Ensure GitHub token is available (required for triggering workflows)
         if not self.github_api.ensure_github_token(self.logger):
@@ -588,27 +590,22 @@ class BuildPackage:
 
         _revert(self)
 
-    def run(self):
-        """Executes main program flow"""
-        # Check command line arguments
+    def run(self) -> bool:
+        """Run the operation the arguments name, or the menu; False when a
+        scripted operation did not complete, for the exit status."""
         commit_only = getattr(self.args, "no_push", False)
         if (self.args.commit or commit_only) and not self.args.build:
             from .commit_operations import commit_and_push
 
-            commit_and_push(self, push=not commit_only)
-
-        elif self.args.build:
+            return commit_and_push(self, push=not commit_only)
+        if self.args.build:
             from .package_operations import commit_and_generate_package
 
-            commit_and_generate_package(self, self.args.build, self.args.commit, self.args.tmate)
-
-        elif self.args.aur:
-            # Build AUR package
-            self.build_aur_package()
-
-        else:
-            # No specific argument, show interactive menu
-            self.main_menu()
+            return commit_and_generate_package(self, self.args.build, self.args.commit, self.args.tmate)
+        if self.args.aur:
+            return self.build_aur_package()
+        self.main_menu()
+        return True
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
@@ -652,7 +649,31 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 
     parser.add_argument("--dry-run", action="store_true", help=_("Simulate operations without executing"))
 
+    parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help=_("With --build testing: publish the branch and start the workflow without asking"),
+    )
+
+    parser.add_argument(
+        "-p",
+        "--package",
+        dest="packages",
+        action="append",
+        metavar="DIR",
+        help=_("With --build: the package directory to build where a repository holds several (repeatable)"),
+    )
+
     args = parser.parse_args(argv)
+    if (args.yes or args.packages) and not args.build:
+        parser.error(_("--yes and --package apply only to --build."))
+    # Other repositories merge into main, which can conflict or rewrite it:
+    # those steps keep their questions.
+    if args.yes and args.build != "testing":
+        parser.error(_("--yes builds only testing packages."))
+    if args.yes and (args.commit or args.commit_file):
+        parser.error(_("--yes builds committed work: commit first and leave out --commit."))
     # A package build resolves its source from origin by branch name, so a
     # commit that never reaches the remote would build the previous state.
     if args.no_push and args.build:

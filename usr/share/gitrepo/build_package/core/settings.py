@@ -1,4 +1,3 @@
-# intentional-log: migration and persistence failures are actionable CLI output.
 #
 # core/settings.py - User settings management
 #

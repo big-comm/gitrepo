@@ -334,8 +334,7 @@ class BehaviorSettingsWidget(Gtk.Box):
             self.parent_window.show_error_toast(_("The version setting could not be saved."))
 
     def _on_reset_clicked(self, _button):
-        dialog = Adw.MessageDialog.new(
-            self.get_root(),
+        dialog = Adw.AlertDialog.new(
             _("Reset all settings?"),
             _("Optional GitHub workflows will be disabled and local Git behavior will return to its defaults."),
         )
@@ -345,7 +344,7 @@ class BehaviorSettingsWidget(Gtk.Box):
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
         dialog.connect("response", self._on_reset_response)
-        dialog.present()
+        dialog.present(self.get_root())
 
     def _on_reset_response(self, dialog, response):
         if response == "reset":
@@ -355,4 +354,3 @@ class BehaviorSettingsWidget(Gtk.Box):
                 self.parent_window.show_toast(_("Settings restored"))
             else:
                 self.parent_window.show_error_dialog(_("Settings could not be restored. Try again."))
-        dialog.close()

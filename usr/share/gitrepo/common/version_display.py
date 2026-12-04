@@ -1,7 +1,5 @@
 """Render the version and license notice shared by the terminal applications."""
 
-# intentional-log: rendering the requested version information is this module's public contract.
-
 from rich.box import ROUNDED
 from rich.console import Console
 from rich.panel import Panel

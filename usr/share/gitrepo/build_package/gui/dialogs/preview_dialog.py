@@ -49,7 +49,7 @@ class PreviewOperationRow(Adw.ActionRow):
             self.add_css_class("error")
 
 
-class PreviewDialog(Adw.MessageDialog):
+class PreviewDialog(Adw.AlertDialog):
     """Visual dialog for previewing operations before execution"""
 
     __gsignals__ = {
@@ -57,8 +57,8 @@ class PreviewDialog(Adw.MessageDialog):
         "preview-rejected": (GObject.SignalFlags.RUN_FIRST, None, ()),
     }
 
-    def __init__(self, parent, operations, dry_run=False):
-        super().__init__(transient_for=parent, modal=True)
+    def __init__(self, operations, dry_run=False):
+        super().__init__()
 
         self.operations = operations
         self.dry_run = dry_run
@@ -134,9 +134,7 @@ class PreviewDialog(Adw.MessageDialog):
 
         operations_box.append(summary_box)
 
-        # Note: Adw.MessageDialog doesn't directly support adding widgets
-        # We'll use the extra_child property if available, or modify approach
-        # For now, we'll add the content in a different way
+        self.set_extra_child(operations_box)
 
         # Set button labels and responses
         if self.dry_run:
@@ -157,16 +155,6 @@ class PreviewDialog(Adw.MessageDialog):
 
         # Connect response signal
         self.connect("response", self.on_response)
-
-        # Try to set extra child (if supported in this GTK version)
-        try:
-            self.set_extra_child(operations_box)
-        except AttributeError:
-            # Fallback: just show operations in body text
-            ops_text = "\n".join(
-                f"[{i}/{total}] {op.get('description', '')}" for i, op in enumerate(self.operations, 1)
-            )
-            self.set_body(self.get_body() + "\n\n" + ops_text)
 
     def on_response(self, dialog, response_id):
         """Handle dialog response"""

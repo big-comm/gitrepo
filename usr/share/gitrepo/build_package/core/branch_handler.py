@@ -1,4 +1,3 @@
-# intentional-log: branch recovery failures must remain visible to CLI callers.
 #
 # core/branch_handler.py - Branch-switching and commit flow
 #

@@ -1,4 +1,3 @@
-# intentional-log: this CLI menu renders choices and validation feedback to stdout.
 #
 # menu_system.py - Interactive menu system for build_iso
 #

@@ -15,9 +15,9 @@ import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+from gitrepo.common import child_process as subprocess
 from gitrepo.common.translation import _
 
-from .git_utils import GitUtils
 
 LOCK_FILE_NAME = "gitrepo-operation.lock"
 
@@ -32,12 +32,20 @@ class RepositoryBusy(RuntimeError):
 
 
 def _lock_path() -> str:
-    root = GitUtils.get_repo_root_path()
-    git_dir = os.path.join(root, ".git")
-    # A worktree or submodule has a .git file pointing elsewhere; the lock then
-    # lives beside it in the working tree, which is still one per checkout.
-    directory = git_dir if os.path.isdir(git_dir) else root
-    return os.path.join(directory, LOCK_FILE_NAME)
+    # In the checkout's own git directory, .git/worktrees/<name> for a linked
+    # worktree: one per checkout, and never a file of the working tree, where
+    # the next commit would take it in.
+    result = subprocess.run_git(
+        ["git", "rev-parse", "--path-format=absolute", "--git-path", LOCK_FILE_NAME],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        check=False,
+        intent="ordinary",
+    )
+    if result.returncode == 0:
+        return result.stdout.rstrip("\n")
+    return os.path.join(os.getcwd(), LOCK_FILE_NAME)
 
 
 def journey_running() -> bool:

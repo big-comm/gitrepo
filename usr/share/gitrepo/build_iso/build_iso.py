@@ -1,4 +1,3 @@
-# intentional-log: this CLI owner renders prompts, help, and summaries to stdout.
 #
 # build_iso.py - Main class for ISO building management
 
