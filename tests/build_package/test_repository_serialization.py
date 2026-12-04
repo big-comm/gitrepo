@@ -123,3 +123,15 @@ def test_a_failed_publish_keeps_the_local_branch_and_says_how_to_retry(build_pac
     assert bp.last_operation_details["local_branch_created"] == "feature-x"
     assert bp.last_operation_details["remote_unchanged"] is True
     assert "git push -u origin" in bp.last_operation_details["retry_command"]
+
+
+def test_worktree_journey_leaves_its_tree_clean(repository_lock, tmp_path, monkeypatch):
+    """Guards: regression: the lock went to a linked worktree's root, where the
+    next commit took it in."""
+    repository, _remote = create_repository_with_remote(tmp_path)
+    worktree = tmp_path / "linked"
+    run_git(repository, "worktree", "add", "-q", "-b", "linked", str(worktree))
+    monkeypatch.chdir(worktree)
+    with repository_lock.repository_operation("probe"):
+        status = run_git(worktree, "status", "--porcelain").stdout
+    assert status.strip() == ""
