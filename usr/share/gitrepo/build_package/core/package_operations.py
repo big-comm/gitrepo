@@ -16,7 +16,7 @@ from .package_selection import PackageSelection, package_choices
 from gitrepo.common.translation import _
 
 from .commit_operations import commit_and_push
-from .config import DESTINATION_NAMES
+from .config import DESTINATION_NAMES, VALID_BRANCHES
 from .github_api import GitHubAPI
 from .token_store import TokenStore
 from .repository_lock import journey
@@ -312,7 +312,7 @@ def commit_and_generate_package(build_package_instance, branch_type, commit_mess
     if not bp.is_git_repo:
         bp.logger.log("red", _("This operation is only available in Git repositories."))
         return False
-    allowed = bp.branch_types() if hasattr(bp, "branch_types") else ("testing", "stable", "priority", "extra")
+    allowed = bp.branch_types() if hasattr(bp, "branch_types") else VALID_BRANCHES
     if branch_type not in allowed:
         bp.logger.log(
             "red",

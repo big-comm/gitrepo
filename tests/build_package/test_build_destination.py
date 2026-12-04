@@ -148,3 +148,9 @@ def test_an_unknown_destination_is_not_remembered(modules, tmp_path, monkeypatch
     _repository(tmp_path, monkeypatch, "biglinux/big-multimedia")
     assert not destination.remember_destination(_settings(modules), "someone-else")
     assert _settings(modules).get("build_destinations") == {}
+
+
+def test_build_option_names_each_repository(modules):
+    """--build takes every repository the build itself accepts for BigLinux."""
+    for repository in modules.config.DESTINATION_BRANCHES["biglinux"]:
+        assert modules.build.parse_arguments(["--build", repository]).build == repository

@@ -100,7 +100,7 @@ Some terminal examples:
 bpkg                                   # interactive menu (includes "Sync with main")
 bpkg --commit "fix: handle empty input" # commit and push
 bpkg --commit-only --commit "wip"      # commit locally, publish later
-bpkg --build dev                       # commit, push, and build a package
+bpkg --build testing                   # commit, push, and build a package for testing
 bpkg --aur google-chrome               # build a package from the AUR
 bpkg --dry-run                         # show what would run, change nothing
 

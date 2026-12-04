@@ -149,7 +149,7 @@ class BuildPackage:
 
     def branch_types(self) -> tuple:
         """Repositories every chosen destination publishes to."""
-        everywhere = ("testing", "stable", "priority", "extra")
+        everywhere = VALID_BRANCHES
         for organization in self.publish_targets():
             allowed = DESTINATION_BRANCHES.get(organization, everywhere)
             everywhere = tuple(kind for kind in everywhere if kind in allowed)
