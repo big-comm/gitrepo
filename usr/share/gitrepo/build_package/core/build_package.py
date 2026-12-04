@@ -267,7 +267,7 @@ class BuildPackage:
 
         return _bump(self, commit_message, explicit_type)
 
-    def build_aur_package(self):
+    def build_aur_package(self) -> bool:
         """Triggers workflow to build an AUR package"""
         # Ensure GitHub token is available (required for triggering workflows)
         if not self.github_api.ensure_github_token(self.logger):
@@ -587,27 +587,22 @@ class BuildPackage:
 
         _revert(self)
 
-    def run(self):
-        """Executes main program flow"""
-        # Check command line arguments
+    def run(self) -> bool:
+        """Run the operation the arguments name, or the menu; False when a
+        scripted operation did not complete, for the exit status."""
         commit_only = getattr(self.args, "no_push", False)
         if (self.args.commit or commit_only) and not self.args.build:
             from .commit_operations import commit_and_push
 
-            commit_and_push(self, push=not commit_only)
-
-        elif self.args.build:
+            return commit_and_push(self, push=not commit_only)
+        if self.args.build:
             from .package_operations import commit_and_generate_package
 
-            commit_and_generate_package(self, self.args.build, self.args.commit, self.args.tmate)
-
-        elif self.args.aur:
-            # Build AUR package
-            self.build_aur_package()
-
-        else:
-            # No specific argument, show interactive menu
-            self.main_menu()
+            return commit_and_generate_package(self, self.args.build, self.args.commit, self.args.tmate)
+        if self.args.aur:
+            return self.build_aur_package()
+        self.main_menu()
+        return True
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:

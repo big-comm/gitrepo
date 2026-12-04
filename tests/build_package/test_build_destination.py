@@ -151,6 +151,18 @@ def test_an_unknown_destination_is_not_remembered(modules, tmp_path, monkeypatch
 
 
 def test_build_option_names_each_repository(modules):
-    """--build takes every repository the build itself accepts for BigLinux."""
-    for repository in modules.config.DESTINATION_BRANCHES["biglinux"]:
+    """--build takes every repository a destination publishes to."""
+    for repository in {kind for kinds in modules.config.DESTINATION_BRANCHES.values() for kind in kinds}:
         assert modules.build.parse_arguments(["--build", repository]).build == repository
+
+
+def test_refused_build_exits_nonzero(modules, monkeypatch):
+    """A build the command refuses, here outside any repository, ends with a
+    failing status, for scripts."""
+    import sys
+
+    main_cli = importlib.import_module("gitrepo.build_package.cli.main_cli")
+    monkeypatch.setattr(sys, "argv", ["bpkg", "--build", "testing", "-n"])
+    with pytest.raises(SystemExit) as stopped:
+        main_cli.main()
+    assert stopped.value.code == 1

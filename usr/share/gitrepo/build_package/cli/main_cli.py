@@ -30,7 +30,8 @@ def main():
             return
 
         build_package = BuildPackage(logger=logger, menu_system=menu, args=args)
-        build_package.run()
+        if not build_package.run():
+            sys.exit(1)
 
     except KeyboardInterrupt:
         console.print("\n[yellow]" + _("Operation cancelled by user.") + "[/]")
