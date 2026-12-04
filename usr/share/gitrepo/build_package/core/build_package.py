@@ -76,6 +76,9 @@ class BuildPackage:
                 self.logger.log("yellow", _("🔍 DRY-RUN MODE: No operations will be executed"))
         else:
             self.dry_run_mode = False
+        self.assume_yes = self.args.yes
+        # Shell completion adds a trailing slash to a directory name.
+        self.package_choice = [directory.rstrip("/") for directory in self.args.packages or []] or None
 
         # Configure environment
         self.setup_environment()
@@ -646,7 +649,31 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 
     parser.add_argument("--dry-run", action="store_true", help=_("Simulate operations without executing"))
 
+    parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help=_("With --build testing: publish the branch and start the workflow without asking"),
+    )
+
+    parser.add_argument(
+        "-p",
+        "--package",
+        dest="packages",
+        action="append",
+        metavar="DIR",
+        help=_("With --build: the package directory to build where a repository holds several (repeatable)"),
+    )
+
     args = parser.parse_args(argv)
+    if (args.yes or args.packages) and not args.build:
+        parser.error(_("--yes and --package apply only to --build."))
+    # Other repositories merge into main, which can conflict or rewrite it:
+    # those steps keep their questions.
+    if args.yes and args.build != "testing":
+        parser.error(_("--yes builds only testing packages."))
+    if args.yes and (args.commit or args.commit_file):
+        parser.error(_("--yes builds committed work: commit first and leave out --commit."))
     # A package build resolves its source from origin by branch name, so a
     # commit that never reaches the remote would build the previous state.
     if args.no_push and args.build:

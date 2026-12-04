@@ -101,6 +101,7 @@ bpkg                                   # interactive menu (includes "Sync with m
 bpkg --commit "fix: handle empty input" # commit and push
 bpkg --commit-only --commit "wip"      # commit locally, publish later
 bpkg --build testing                   # commit, push, and build a package for testing
+bpkg --build testing --yes -p big-audio-player # no questions; -p picks a package where there are several
 bpkg --aur google-chrome               # build a package from the AUR
 bpkg --dry-run                         # show what would run, change nothing
 

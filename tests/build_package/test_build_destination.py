@@ -156,6 +156,29 @@ def test_build_option_names_each_repository(modules):
         assert modules.build.parse_arguments(["--build", repository]).build == repository
 
 
+def test_yes_and_package_belong_to_build(modules):
+    args = modules.build.parse_arguments(
+        ["--build", "testing", "--yes", "-p", "big-audio-player", "-p", "big-video-player"]
+    )
+    assert args.yes and args.packages == ["big-audio-player", "big-video-player"]
+
+
+@pytest.mark.parametrize(
+    ("argv", "error"),
+    [
+        (["--yes"], "--build"),
+        (["--package", "big-audio-player"], "--build"),
+        (["--build", "stable", "--yes"], "testing"),
+        (["--build", "testing", "--yes", "--commit", "fix"], "--commit"),
+        (["--build", "testing", "--yes", "-F", "message.txt"], "--commit"),
+    ],
+)
+def test_yes_and_package_refuse_other_uses(modules, capsys, argv, error):
+    with pytest.raises(SystemExit):
+        modules.build.parse_arguments(argv)
+    assert error in capsys.readouterr().err.splitlines()[-1]
+
+
 def test_refused_build_exits_nonzero(modules, monkeypatch):
     """A build the command refuses, here outside any repository, ends with a
     failing status, for scripts."""

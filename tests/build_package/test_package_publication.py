@@ -1,4 +1,6 @@
 import subprocess
+
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -658,3 +660,124 @@ def test_testing_does_not_offer_to_create_an_existing_branch(tmp_path, monkeypat
     assert package_operations.commit_and_generate_package(bp, "testing") is False
     assert not bp.menu.questions
     assert GitUtils.get_current_branch() == "main"
+
+
+def _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=True):
+    repository, remote = create_repository(tmp_path)
+    if branch_exists:
+        run_git(repository, "checkout", "-b", "dev-selected")
+    run_git(repository, "config", "--local", "gitrepo.personalBranch", "dev-selected")
+
+    class GitHubAPI:
+        @staticmethod
+        def ensure_github_token(_logger):
+            return True
+
+        @staticmethod
+        def get_github_token_optional():
+            return "token"
+
+        @staticmethod
+        def trigger_workflow(*args):
+            dispatched.append(args)
+            return True
+
+    monkeypatch.chdir(repository)
+    monkeypatch.setattr(GitUtils, "get_package_name", staticmethod(lambda: "demo"))
+    bp = build_package(Menu(answer=False))
+    bp.is_git_repo = True
+    bp.github_api = GitHubAPI()
+    bp.organization = "example"
+    bp.args = SimpleNamespace(commit=None)
+    bp.assume_yes = True
+    bp.package_choice = None
+    return repository, remote, bp
+
+
+def test_yes_publishes_and_dispatches_without_asking(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is True
+
+    assert bp.menu.questions == []
+    assert run_git(remote, "rev-parse", "refs/heads/dev-selected") == run_git(repository, "rev-parse", "HEAD")
+    assert len(dispatched) == 1
+
+
+def test_yes_refuses_uncommitted_changes(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+    (repository / "draft.txt").write_text("draft\n", encoding="utf-8")
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert bp.menu.questions == []
+    assert dispatched == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_an_unknown_package_before_creating_the_branch(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    bp.package_choice = ["missing"]
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert not GitUtils.ref_exists("refs/heads/dev-selected")
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_without_a_saved_token(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+    bp.github_api.get_github_token_optional = lambda: ""
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_creates_and_publishes_a_missing_personal_branch(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is True
+
+    assert bp.menu.questions == []
+    assert GitUtils.get_current_branch() == "dev-selected"
+    assert run_git(remote, "rev-parse", "refs/heads/dev-selected") == run_git(repository, "rev-parse", "HEAD")
+    assert len(dispatched) == 1
+
+
+def test_yes_refuses_several_packages_without_package(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    for directory in ("linux-big", "linux-big-lts"):
+        (repository / directory).mkdir()
+        (repository / directory / "PKGBUILD").write_text(f"pkgname={directory}\n", encoding="utf-8")
+    run_git(repository, "add", ".")
+    run_git(repository, "commit", "-m", "packages")
+    bp.menu.choose_packages = lambda _selection: pytest.fail("--yes must not open the chooser")
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_a_missing_token_for_another_destination(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    monkeypatch.setattr(package_operations, "_missing_tokens", lambda _bp: ["big-comm"])
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
