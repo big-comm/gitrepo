@@ -154,17 +154,19 @@ class GitHubAPI:
         tmate_option: bool,
         logger,
         package_directory: str = "",
+        base: str = "",
     ) -> bool:
         """Trigger exactly one reviewed package workflow without mutating Git.
 
         *package_directory* names the package of a multi-package repository;
-        the build workflow receives it as pkgbuild_dir.
+        the build workflow receives it as pkgbuild_dir. *base* is the default
+        branch a stable build was just published through.
         """
         dispatch = (
             self._aur_workflow_dispatch(package_name, tmate_option)
             if is_aur
             else self._package_workflow_dispatch(
-                package_name, branch_type, new_branch, tmate_option, logger, package_directory
+                package_name, branch_type, new_branch, tmate_option, logger, package_directory, base
             )
         )
         if not dispatch:
@@ -306,13 +308,15 @@ class GitHubAPI:
         return "aur-build", {"event_type": f"aur-{cleaned_name}", "client_payload": payload}
 
     @staticmethod
-    def _package_workflow_dispatch(package_name, branch_type, new_branch, tmate_option, logger, package_directory=""):
+    def _package_workflow_dispatch(
+        package_name, branch_type, new_branch, tmate_option, logger, package_directory="", base=""
+    ):
         repo_name = GitUtils.get_repo_name()
-        # Stable, priority and extra packages are published only from main: the
-        # package operation merges and pushes main before triggering the
-        # workflow and then restores the user's working branch.
+        # Stable, priority and extra packages are published only from the
+        # default branch: the package operation merges and pushes it before
+        # triggering the workflow and then restores the user's working branch.
         if branch_type in ("stable", "priority", "extra"):
-            workflow_branch = "main"
+            workflow_branch = base or GitUtils.default_branch()
         else:
             workflow_branch = new_branch or GitUtils.get_current_branch()
         if not repo_name or not workflow_branch:

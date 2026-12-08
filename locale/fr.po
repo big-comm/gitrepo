@@ -5342,12 +5342,13 @@ msgstr "La fusion de {0} a échoué : {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Une branche de récupération a été créée pour la branche main locale : {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Une branche de récupération a été créée pour la branche {1} locale : {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "La branche origin/main est nécessaire pour les paquets stables et supplémentaires."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "La branche origin/{0} est nécessaire pour les paquets stables et supplémentaires."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5364,16 +5365,17 @@ msgstr ""
 "stable."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Synchroniser et publier main avant de lancer son workflow de paquet ?\n"
+"Synchroniser et publier {0} avant de lancer son workflow de paquet ?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (le cas échéant)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (le cas échéant)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5384,28 +5386,26 @@ msgstr "Erreur lors de la fusion : {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Publier {0} via main ?\n"
+"Publier {0} via {1} ?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (le cas échéant)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Les commits locaux de main sont conservés dans backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Les commits locaux de {1} sont conservés dans backup/{1}-before-stable-*."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr ""
-"Les branches distantes {0} et main ont été publiées, mais la branche main locale n'a pas pu être "
-"alignée : {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Les branches distantes {0} et {2} ont été publiées, mais la branche {2} locale n'a pas pu être alignée : {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format

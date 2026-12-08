@@ -1,4 +1,6 @@
 import subprocess
+
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -17,19 +19,19 @@ def run_git(repository: Path, *args: str) -> str:
     ).stdout.strip()
 
 
-def create_repository(tmp_path: Path) -> tuple[Path, Path]:
+def create_repository(tmp_path: Path, default_branch: str = "main") -> tuple[Path, Path]:
     remote = tmp_path / "remote.git"
     repository = tmp_path / "work"
     subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
     repository.mkdir()
-    run_git(repository, "init", "-b", "main")
+    run_git(repository, "init", "-b", default_branch)
     run_git(repository, "config", "user.name", "Package Test")
     run_git(repository, "config", "user.email", "package@example.invalid")
     (repository / "base.txt").write_text("base\n", encoding="utf-8")
     run_git(repository, "add", "base.txt")
     run_git(repository, "commit", "-m", "base")
     run_git(repository, "remote", "add", "origin", str(remote))
-    run_git(repository, "push", "-u", "origin", "main")
+    run_git(repository, "push", "-u", "origin", default_branch)
     return repository, remote
 
 
@@ -338,6 +340,82 @@ def test_source_conflicts_are_never_grouped_as_translations(tmp_path, monkeypatc
     assert bp.menu.menus == []
 
 
+@pytest.mark.parametrize("set_head", [True, False])
+def test_stable_promotion_goes_to_a_master_default_branch(tmp_path, monkeypatch, set_head):
+    """A repository whose default branch is master is published through master,
+    whether or not the clone knows origin/HEAD, and gets no main branch."""
+    repository, remote = create_repository(tmp_path, "master")
+    if set_head:
+        run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._merge_to_main(bp, "dev-tester")
+
+    assert run_git(remote, "rev-parse", "refs/heads/master") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/main") == ""
+    assert "refs/heads/dev-tester:refs/heads/master" in str(bp.menu.questions[0])
+    assert run_git(repository, "branch", "--show-current") == "dev-tester"
+
+
+def test_stable_follows_a_default_branch_changed_after_cloning(tmp_path, monkeypatch):
+    """A clone made while origin's default was master publishes to main once
+    origin's default moved there, though its origin/HEAD still says master."""
+    repository, remote = create_repository(tmp_path, "master")
+    run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(remote, "branch", "main", "master")
+    run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+    master_before = run_git(remote, "rev-parse", "refs/heads/master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._prepare_working_branch(bp, "stable") == "main"
+
+    assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "rev-parse", "refs/heads/master") == master_before
+
+
+def test_stable_follows_a_default_branch_renamed_after_cloning(tmp_path, monkeypatch):
+    """A clone made before origin renamed master to main publishes to main and
+    never brings master back."""
+    repository, remote = create_repository(tmp_path, "master")
+    run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+    run_git(remote, "branch", "-m", "master", "main")
+    run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._prepare_working_branch(bp, "stable") == "main"
+
+    assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/master") == ""
+
+
+def test_default_branch_skips_a_deleted_recorded_head(tmp_path, monkeypatch):
+    """An origin/HEAD naming a branch origin no longer has is not trusted."""
+    repository, _remote = create_repository(tmp_path, "master")
+    run_git(repository, "push", "origin", "master:main")
+    run_git(repository, "fetch", "origin")
+    run_git(repository, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/gone")
+    monkeypatch.chdir(repository)
+    assert GitUtils.default_branch() == "main"
+
+
 def test_alignment_failure_reports_that_remote_promotion_already_succeeded(monkeypatch):
     monkeypatch.setattr(package_operations, "_", lambda message: message)
     monkeypatch.setattr(GitUtils, "has_changes", staticmethod(lambda: False))
@@ -348,10 +426,10 @@ def test_alignment_failure_reports_that_remote_promotion_already_succeeded(monke
         "run_git",
         lambda command, **_kwargs: subprocess.CompletedProcess(command, 0, stdout="", stderr=""),
     )
-    monkeypatch.setattr(package_operations, "_create_main_backup_if_needed", lambda _bp: "")
-    monkeypatch.setattr(package_operations, "_sync_source_and_promote_main", lambda _bp, _branch: True)
+    monkeypatch.setattr(package_operations, "_create_main_backup_if_needed", lambda _bp, _base: "")
+    monkeypatch.setattr(package_operations, "_sync_source_and_promote_main", lambda _bp, _branch, _base: True)
 
-    def fail_alignment():
+    def fail_alignment(_base):
         raise subprocess.CalledProcessError(1, ["git", "branch"], stderr="alignment failed")
 
     monkeypatch.setattr(package_operations, "_align_local_main", fail_alignment)
@@ -379,9 +457,9 @@ def test_stable_from_main_publishes_local_commits_before_dispatch(tmp_path, monk
             return True
 
         @staticmethod
-        def trigger_workflow(package, branch_type, branch, aur, tmate, logger):
+        def trigger_workflow(package, branch_type, branch, aur, tmate, logger, base=""):
             remote_head = run_git(remote, "rev-parse", "refs/heads/main")
-            dispatches.append((package, branch_type, branch, aur, tmate, logger, remote_head))
+            dispatches.append((package, branch_type, branch, aur, tmate, logger, base, remote_head))
             return True
 
     monkeypatch.chdir(repository)
@@ -394,7 +472,7 @@ def test_stable_from_main_publishes_local_commits_before_dispatch(tmp_path, monk
     assert package_operations.commit_and_generate_package(bp, "stable")
 
     assert dispatches[0][1:3] == ("stable", "")
-    assert dispatches[0][-1] == local_head
+    assert dispatches[0][-2:] == ("main", local_head)
     assert len(bp.menu.questions) == 2
     assert "--atomic" not in bp.menu.questions[0]
     assert "refs/heads/main:refs/heads/main" in bp.menu.questions[0]
@@ -427,8 +505,8 @@ def test_stable_uses_package_name_after_main_sync(tmp_path, monkeypatch):
             return True
 
         @staticmethod
-        def trigger_workflow(package, branch_type, branch, aur, tmate, logger):
-            dispatches.append((package, branch_type, branch, aur, tmate, logger))
+        def trigger_workflow(package, branch_type, branch, aur, tmate, logger, base=""):
+            dispatches.append((package, branch_type, branch, aur, tmate, logger, base))
             return True
 
     monkeypatch.chdir(repository)
@@ -443,6 +521,7 @@ def test_stable_uses_package_name_after_main_sync(tmp_path, monkeypatch):
 
     assert package_names == ["old-demo", "new-demo"]
     assert dispatches[0][:3] == ("new-demo", "stable", "")
+    assert dispatches[0][-1] == "main"
     assert (repository / "PKGBUILD").read_text(encoding="utf-8") == "pkgname=new-demo\n"
 
 
