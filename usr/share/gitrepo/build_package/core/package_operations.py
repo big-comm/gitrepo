@@ -49,8 +49,8 @@ def _prepare_working_branch(bp, branch_type: str, expected_testing_branch: str =
     if dry_run:
         return base
     if current == base:
-        return base if _publish_main(bp) else ""
-    if not _merge_to_main(bp, current):
+        return base if _publish_main(bp, base) else ""
+    if not _merge_to_main(bp, current, base):
         return ""
     return base
 
@@ -282,9 +282,14 @@ def _api_for(bp, organization):
 
 def _trigger_package_workflow(bp, package_name, branch_type, working_branch, tmate_option, package_directory=""):
     """Dispatch the build to every chosen organization, the principal first."""
-    new_branch = working_branch if working_branch != GitUtils.default_branch() else ""
+    # A stable build goes out from the default branch it was just published
+    # through, the working branch here; a testing build from its own branch.
+    stable = branch_type in ("stable", "priority", "extra")
+    new_branch = "" if stable else working_branch
     arguments = (package_name, branch_type, new_branch, False, tmate_option, bp.logger)
     extra = {"package_directory": package_directory} if package_directory else {}
+    if stable:
+        extra["base"] = working_branch
     targets = _targets(bp)
     outcomes = []
     for organization in targets:
@@ -678,14 +683,14 @@ def _sync_and_publish_main(bp, base: str, attempts: int = 3) -> bool:
     return False
 
 
-def _publish_main(bp) -> bool:
-    """Ensure the reviewed local default branch is the one the workflow sees."""
+def _publish_main(bp, base: str = "") -> bool:
+    """Ensure the reviewed local default branch *base* is the one the workflow sees."""
     if GitUtils.has_changes():
         bp.logger.log("red", _("Commit or stash local changes before building a stable package."))
         return False
-    base = GitUtils.default_branch()
-    if not GitUtils.ref_exists(f"refs/heads/{base}"):
-        bp.logger.log("red", _("Invalid target branch: {0}").format(base))
+    base = base or GitUtils.default_branch()
+    if not base or not GitUtils.ref_exists(f"refs/heads/{base}"):
+        bp.logger.log("red", _("Invalid target branch: {0}").format(base or _("unknown branch")))
         return False
 
     question = _(
@@ -729,14 +734,14 @@ def _align_local_main(base: str) -> None:
     )
 
 
-def _merge_to_main(bp, source_branch):
-    """Safely synchronize a development branch and promote it to the default branch."""
-    base = GitUtils.default_branch()
+def _merge_to_main(bp, source_branch, base: str = ""):
+    """Safely synchronize a development branch and promote it to the default branch *base*."""
+    base = base or GitUtils.default_branch()
     if not base:
         bp.logger.log("red", _("Invalid target branch: {0}").format(_("unknown branch")))
         return False
     if source_branch == base:
-        return _publish_main(bp)
+        return _publish_main(bp, base)
     if GitUtils.has_changes():
         bp.logger.log("red", _("Commit or stash local changes before building a stable package."))
         return False

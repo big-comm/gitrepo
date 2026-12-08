@@ -1008,7 +1008,17 @@ class GitUtils:
 
     @staticmethod
     def refresh_default_branch() -> bool:
-        """Ask origin for its default branch and record it as origin/HEAD."""
+        """Ask origin for its default branch and record it as origin/HEAD,
+        fetched first: set-head refuses a branch the clone does not have."""
+        fetched = subprocess.run_git(
+            ["git", "fetch", "origin", "--prune"],
+            capture_output=True,
+            text=True,
+            check=False,
+            intent="ordinary",
+        )
+        if fetched.returncode != 0:
+            return False
         result = subprocess.run_git(
             ["git", "remote", "set-head", "origin", "--auto"],
             capture_output=True,

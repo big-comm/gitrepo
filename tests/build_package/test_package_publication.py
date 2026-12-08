@@ -368,7 +368,7 @@ def test_stable_follows_a_default_branch_changed_after_cloning(tmp_path, monkeyp
     origin's default moved there, though its origin/HEAD still says master."""
     repository, remote = create_repository(tmp_path, "master")
     run_git(repository, "remote", "set-head", "origin", "master")
-    run_git(repository, "push", "origin", "master:main")
+    run_git(remote, "branch", "main", "master")
     run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
     master_before = run_git(remote, "rev-parse", "refs/heads/master")
     run_git(repository, "checkout", "-b", "dev-tester")
@@ -383,6 +383,27 @@ def test_stable_follows_a_default_branch_changed_after_cloning(tmp_path, monkeyp
 
     assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
     assert run_git(remote, "rev-parse", "refs/heads/master") == master_before
+
+
+def test_stable_follows_a_default_branch_renamed_after_cloning(tmp_path, monkeypatch):
+    """A clone made before origin renamed master to main publishes to main and
+    never brings master back."""
+    repository, remote = create_repository(tmp_path, "master")
+    run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+    run_git(remote, "branch", "-m", "master", "main")
+    run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._prepare_working_branch(bp, "stable") == "main"
+
+    assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/master") == ""
 
 
 def test_default_branch_skips_a_deleted_recorded_head(tmp_path, monkeypatch):
@@ -436,9 +457,9 @@ def test_stable_from_main_publishes_local_commits_before_dispatch(tmp_path, monk
             return True
 
         @staticmethod
-        def trigger_workflow(package, branch_type, branch, aur, tmate, logger):
+        def trigger_workflow(package, branch_type, branch, aur, tmate, logger, base=""):
             remote_head = run_git(remote, "rev-parse", "refs/heads/main")
-            dispatches.append((package, branch_type, branch, aur, tmate, logger, remote_head))
+            dispatches.append((package, branch_type, branch, aur, tmate, logger, base, remote_head))
             return True
 
     monkeypatch.chdir(repository)
@@ -451,7 +472,7 @@ def test_stable_from_main_publishes_local_commits_before_dispatch(tmp_path, monk
     assert package_operations.commit_and_generate_package(bp, "stable")
 
     assert dispatches[0][1:3] == ("stable", "")
-    assert dispatches[0][-1] == local_head
+    assert dispatches[0][-2:] == ("main", local_head)
     assert len(bp.menu.questions) == 2
     assert "--atomic" not in bp.menu.questions[0]
     assert "refs/heads/main:refs/heads/main" in bp.menu.questions[0]
@@ -484,8 +505,8 @@ def test_stable_uses_package_name_after_main_sync(tmp_path, monkeypatch):
             return True
 
         @staticmethod
-        def trigger_workflow(package, branch_type, branch, aur, tmate, logger):
-            dispatches.append((package, branch_type, branch, aur, tmate, logger))
+        def trigger_workflow(package, branch_type, branch, aur, tmate, logger, base=""):
+            dispatches.append((package, branch_type, branch, aur, tmate, logger, base))
             return True
 
     monkeypatch.chdir(repository)
@@ -500,6 +521,7 @@ def test_stable_uses_package_name_after_main_sync(tmp_path, monkeypatch):
 
     assert package_names == ["old-demo", "new-demo"]
     assert dispatches[0][:3] == ("new-demo", "stable", "")
+    assert dispatches[0][-1] == "main"
     assert (repository / "PKGBUILD").read_text(encoding="utf-8") == "pkgname=new-demo\n"
 
 

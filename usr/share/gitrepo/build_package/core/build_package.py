@@ -549,6 +549,7 @@ class BuildPackage:
                 return
 
             auto_merge = merge_result[0] == 1  # True if "Create PR and auto-merge" is selected
+            GitUtils.refresh_default_branch()
             target_branch = GitUtils.default_branch()
             if not target_branch:
                 self.logger.log("red", _("Invalid target branch: {0}").format(_("unknown branch")))
