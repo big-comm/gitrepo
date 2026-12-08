@@ -6132,13 +6132,14 @@ msgstr "Merging {0} failed: {1}"
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 410
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Created a recovery branch for local main: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Created a recovery branch for local {1}: {0}"
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 455
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "The origin/main branch is required for stable and extra packages."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "The origin/{0} branch is required for stable and extra packages."
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 477
@@ -6156,16 +6157,17 @@ msgstr "Commit or stash local changes before building a stable package."
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 525
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 538
@@ -6178,33 +6180,27 @@ msgstr "Error during merge: {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 579
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/"
-"heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/"
-"heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 605
 #, python-brace-format
-msgid ""
-"Remote branches {0} and main were published, but local main could not be "
-"aligned: {1}"
-msgstr ""
-"Remote branches {0} and main were published, but local main could not be "
-"aligned: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 628

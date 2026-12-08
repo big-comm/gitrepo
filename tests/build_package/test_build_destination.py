@@ -81,6 +81,7 @@ def test_dispatch_goes_to_the_selected_organization(modules, monkeypatch):
     monkeypatch.setattr(api_module.requests, "post", lambda url, **kw: calls.append((url, kw["json"])) or Response())
     monkeypatch.setattr(api_module.GitHubAPI, "_report_dispatched_run", lambda *a, **k: None)
     monkeypatch.setattr(api_module.GitUtils, "get_repo_name", staticmethod(lambda: "biglinux/bigcontrolcenter"))
+    monkeypatch.setattr(api_module.GitUtils, "default_branch", staticmethod(lambda: "main"))
     api = api_module.GitHubAPI("token", "biglinux")
     logger = SimpleNamespace(log=lambda *a: None)
     assert api.trigger_workflow("bigcontrolcenter", "stable", "", False, False, logger)

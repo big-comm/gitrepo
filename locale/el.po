@@ -5359,12 +5359,13 @@ msgstr "Η συγχώνευση {0} απέτυχε: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Δημιουργήθηκε ένα υποκατάστημα ανάκτησης για το τοπικό main: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Δημιουργήθηκε ένα υποκατάστημα ανάκτησης για το τοπικό {1}: {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "Το υποκατάστημα origin/main απαιτείται για σταθερά και επιπλέον πακέτα."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "Το υποκατάστημα origin/{0} απαιτείται για σταθερά και επιπλέον πακέτα."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5381,17 +5382,17 @@ msgstr ""
 "σταθερού πακέτου."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Να γίνει συγχρονισμός και δημοσίευση του main πριν από την έναρξη της ροής εργασίας του πακέτου "
-"του;\n"
+"Να γίνει συγχρονισμός και δημοσίευση του {0} πριν από την έναρξη της ροής εργασίας του πακέτου του;\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (αν υπάρχει)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (αν υπάρχει)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5402,28 +5403,26 @@ msgstr "Σφάλμα κατά τη συγχώνευση: {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Να δημοσιευτεί το {0} μέσω του main;\n"
+"Να δημοσιευτεί το {0} μέσω του {1};\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (αν υπάρχει)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Οι δεσμεύσεις μόνο τοπικού main διατηρούνται στο backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Οι δεσμεύσεις μόνο τοπικού {1} διατηρούνται στο backup/{1}-before-stable-*."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr ""
-"Τα απομακρυσμένα υποκαταστήματα {0} και main δημοσιεύτηκαν, αλλά το τοπικό main δεν μπόρεσε να "
-"ευθυγραμμιστεί: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Τα απομακρυσμένα υποκαταστήματα {0} και {2} δημοσιεύτηκαν, αλλά το τοπικό {2} δεν μπόρεσε να ευθυγραμμιστεί: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format

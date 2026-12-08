@@ -83,13 +83,22 @@ def _prepare_working_branch(bp, branch_type: str, expected_testing_branch: str =
             return ""
         return branch if _publish_testing_branch(bp, branch) else ""
     current = GitUtils.get_current_branch()
-    if getattr(bp, "dry_run_mode", False):
-        return "main"
-    if current == "main":
-        return "main" if _publish_main(bp) else ""
-    if current != "main" and not _merge_to_main(bp, current):
+    dry_run = getattr(bp, "dry_run_mode", False)
+    # The default branch can have changed since this clone was made. An origin
+    # that names none leaves the recorded one, which counts only while it exists.
+    if not dry_run:
+        GitUtils.refresh_default_branch()
+    base = GitUtils.default_branch()
+    if not base:
+        bp.logger.log("red", _("Invalid target branch: {0}").format(_("unknown branch")))
         return ""
-    return "main"
+    if dry_run:
+        return base
+    if current == base:
+        return base if _publish_main(bp, base) else ""
+    if not _merge_to_main(bp, current, base):
+        return ""
+    return base
 
 
 def _valid_development_branch(branch: str) -> bool:
@@ -326,9 +335,14 @@ def _api_for(bp, organization):
 
 def _trigger_package_workflow(bp, package_name, branch_type, working_branch, tmate_option, package_directory=""):
     """Dispatch the build to every chosen organization, the principal first."""
-    new_branch = working_branch if working_branch != "main" else ""
+    # A stable build goes out from the default branch it was just published
+    # through, the working branch here; a testing build from its own branch.
+    stable = branch_type in ("stable", "priority", "extra")
+    new_branch = "" if stable else working_branch
     arguments = (package_name, branch_type, new_branch, False, tmate_option, bp.logger)
     extra = {"package_directory": package_directory} if package_directory else {}
+    if stable:
+        extra["base"] = working_branch
     targets = _targets(bp)
     outcomes = []
     for organization in targets:
@@ -593,19 +607,19 @@ def _abort_merge() -> None:
     subprocess.run_git(["git", "merge", "--abort"], capture_output=True, check=False, intent="ordinary")
 
 
-def _create_main_backup_if_needed(bp) -> str:
-    """Preserve commits that exist only on the local main branch."""
-    if not GitUtils.ref_exists("refs/heads/main"):
+def _create_main_backup_if_needed(bp, base: str) -> str:
+    """Preserve commits that exist only on the local default branch *base*."""
+    if not GitUtils.ref_exists(f"refs/heads/{base}"):
         return ""
 
-    revision_args = ["rev-list", "--count", "refs/heads/main"]
-    if GitUtils.ref_exists("refs/remotes/origin/main"):
-        revision_args.extend(["--not", "refs/remotes/origin/main"])
+    revision_args = ["rev-list", "--count", f"refs/heads/{base}"]
+    if GitUtils.ref_exists(f"refs/remotes/origin/{base}"):
+        revision_args.extend(["--not", f"refs/remotes/origin/{base}"])
     if int(_git_output(*revision_args)) == 0:
         return ""
 
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    base_name = f"backup/main-before-stable-{timestamp}"
+    base_name = f"backup/{base}-before-stable-{timestamp}"
     backup_name = base_name
     suffix = 2
     while GitUtils.ref_exists(f"refs/heads/{backup_name}"):
@@ -613,13 +627,13 @@ def _create_main_backup_if_needed(bp) -> str:
         suffix += 1
 
     subprocess.run_git(
-        ["git", "branch", backup_name, "refs/heads/main"],
+        ["git", "branch", backup_name, f"refs/heads/{base}"],
         capture_output=True,
         text=True,
         check=True,
         intent="ordinary",
     )
-    bp.logger.log("yellow", _("Created a recovery branch for local main: {0}").format(backup_name))
+    bp.logger.log("yellow", _("Created a recovery branch for local {1}: {0}").format(backup_name, base))
     return backup_name
 
 
@@ -647,8 +661,8 @@ def _raise_push_error(result) -> None:
     )
 
 
-def _sync_source_and_promote_main(bp, source_branch: str, attempts: int = 3) -> bool:
-    """Synchronize source and atomically publish it as source and main."""
+def _sync_source_and_promote_main(bp, source_branch: str, base: str, attempts: int = 3) -> bool:
+    """Synchronize source and atomically publish it as source and *base*."""
     source_ref = f"refs/heads/{source_branch}"
     source_remote_ref = f"refs/remotes/origin/{source_branch}"
     source_refspec = f"{source_ref}:{source_ref}"
@@ -663,10 +677,10 @@ def _sync_source_and_promote_main(bp, source_branch: str, attempts: int = 3) -> 
 
         if GitUtils.ref_exists(source_remote_ref) and not _merge_without_conflicts(bp, source_remote_ref):
             return False
-        if not GitUtils.ref_exists("refs/remotes/origin/main"):
-            bp.logger.log("red", _("The origin/main branch is required for stable and extra packages."))
+        if not GitUtils.ref_exists(f"refs/remotes/origin/{base}"):
+            bp.logger.log("red", _("The origin/{0} branch is required for stable and extra packages.").format(base))
             return False
-        if not _merge_without_conflicts(bp, "refs/remotes/origin/main"):
+        if not _merge_without_conflicts(bp, f"refs/remotes/origin/{base}"):
             return False
 
         promotion = subprocess.run_git(
@@ -676,7 +690,7 @@ def _sync_source_and_promote_main(bp, source_branch: str, attempts: int = 3) -> 
                 "--atomic",
                 "origin",
                 source_refspec,
-                f"{source_ref}:refs/heads/main",
+                f"{source_ref}:refs/heads/{base}",
             ],
             capture_output=True,
             text=True,
@@ -693,10 +707,10 @@ def _sync_source_and_promote_main(bp, source_branch: str, attempts: int = 3) -> 
     return False
 
 
-def _sync_and_publish_main(bp, attempts: int = 3) -> bool:
-    """Synchronize and publish main without constructing duplicate refspecs."""
-    main_ref = "refs/heads/main"
-    main_remote_ref = "refs/remotes/origin/main"
+def _sync_and_publish_main(bp, base: str, attempts: int = 3) -> bool:
+    """Synchronize and publish *base* without constructing duplicate refspecs."""
+    main_ref = f"refs/heads/{base}"
+    main_remote_ref = f"refs/remotes/origin/{base}"
     for attempt in range(1, attempts + 1):
         subprocess.run_git(
             ["git", "fetch", "origin", "--prune"],
@@ -724,26 +738,27 @@ def _sync_and_publish_main(bp, attempts: int = 3) -> bool:
     return False
 
 
-def _publish_main(bp) -> bool:
-    """Ensure the reviewed local main is the branch visible to the workflow."""
+def _publish_main(bp, base: str = "") -> bool:
+    """Ensure the reviewed local default branch *base* is the one the workflow sees."""
     if GitUtils.has_changes():
         bp.logger.log("red", _("Commit or stash local changes before building a stable package."))
         return False
-    if not GitUtils.ref_exists("refs/heads/main"):
-        bp.logger.log("red", _("Invalid target branch: {0}").format("main"))
+    base = base or GitUtils.default_branch()
+    if not base or not GitUtils.ref_exists(f"refs/heads/{base}"):
+        bp.logger.log("red", _("Invalid target branch: {0}").format(base or _("unknown branch")))
         return False
 
     question = _(
-        "Synchronize and publish main before starting its package workflow?\n"
+        "Synchronize and publish {0} before starting its package workflow?\n"
         "git fetch origin --prune\n"
-        "git merge refs/remotes/origin/main --no-edit (when present)\n"
-        "git push origin refs/heads/main:refs/heads/main"
-    )
+        "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+        "git push origin refs/heads/{0}:refs/heads/{0}"
+    ).format(base)
     if not bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
         return False
 
     try:
-        return _sync_and_publish_main(bp)
+        return _sync_and_publish_main(bp, base)
     except subprocess.CalledProcessError as error:
         _abort_merge()
         detail = error.stderr.decode(errors="replace") if isinstance(error.stderr, bytes) else error.stderr
@@ -751,33 +766,37 @@ def _publish_main(bp) -> bool:
         return False
 
 
-def _align_local_main() -> None:
-    """Align local main with the successfully promoted remote branch."""
+def _align_local_main(base: str) -> None:
+    """Align the local default branch with the successfully promoted remote one."""
     subprocess.run_git(
-        ["git", "fetch", "origin", "+refs/heads/main:refs/remotes/origin/main"],
+        ["git", "fetch", "origin", f"+refs/heads/{base}:refs/remotes/origin/{base}"],
         check=True,
         capture_output=True,
         intent="ordinary",
     )
     with authorize_destructive_git():
         subprocess.run_git(
-            ["git", "branch", "-f", "main", "refs/remotes/origin/main"],
+            ["git", "branch", "-f", base, f"refs/remotes/origin/{base}"],
             check=True,
             capture_output=True,
             intent="destructive",
         )
     subprocess.run_git(
-        ["git", "branch", "--set-upstream-to=origin/main", "main"],
+        ["git", "branch", f"--set-upstream-to=origin/{base}", base],
         check=True,
         capture_output=True,
         intent="ordinary",
     )
 
 
-def _merge_to_main(bp, source_branch):
-    """Safely synchronize a development branch and promote it to main."""
-    if source_branch == "main":
-        return _publish_main(bp)
+def _merge_to_main(bp, source_branch, base: str = ""):
+    """Safely synchronize a development branch and promote it to the default branch *base*."""
+    base = base or GitUtils.default_branch()
+    if not base:
+        bp.logger.log("red", _("Invalid target branch: {0}").format(_("unknown branch")))
+        return False
+    if source_branch == base:
+        return _publish_main(bp, base)
     if GitUtils.has_changes():
         bp.logger.log("red", _("Commit or stash local changes before building a stable package."))
         return False
@@ -788,15 +807,15 @@ def _merge_to_main(bp, source_branch):
         return False
 
     question = _(
-        "Publish {0} through main?\n"
+        "Publish {0} through {1}?\n"
         "git fetch origin --prune\n"
         "git checkout {0}\n"
         "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-        "git merge refs/remotes/origin/main --no-edit\n"
+        "git merge refs/remotes/origin/{1} --no-edit\n"
         "git push --atomic origin refs/heads/{0}:refs/heads/{0} "
-        "refs/heads/{0}:refs/heads/main\n"
-        "Local-only main commits are preserved in backup/main-before-stable-*."
-    ).format(source_branch)
+        "refs/heads/{0}:refs/heads/{1}\n"
+        "Local-only {1} commits are preserved in backup/{1}-before-stable-*."
+    ).format(source_branch, base)
     if not bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
         return False
 
@@ -805,17 +824,17 @@ def _merge_to_main(bp, source_branch):
     try:
         subprocess.run_git(["git", "fetch", "origin", "--prune"], check=True, capture_output=True, intent="ordinary")
         subprocess.run_git(["git", "checkout", source_branch], check=True, capture_output=True, intent="ordinary")
-        _create_main_backup_if_needed(bp)
-        if _sync_source_and_promote_main(bp, source_branch):
+        _create_main_backup_if_needed(bp, base)
+        if _sync_source_and_promote_main(bp, source_branch, base):
             try:
-                _align_local_main()
+                _align_local_main(base)
                 success = True
             except subprocess.CalledProcessError as error:
                 detail = error.stderr.decode(errors="replace") if isinstance(error.stderr, bytes) else error.stderr
                 bp.logger.log(
                     "red",
-                    _("Remote branches {0} and main were published, but local main could not be aligned: {1}").format(
-                        source_branch, (detail or str(error)).strip()
+                    _("Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}").format(
+                        source_branch, (detail or str(error)).strip(), base
                     ),
                 )
 

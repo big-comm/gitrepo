@@ -3726,12 +3726,13 @@ msgstr "Falha ao mesclar {0}: {1}"
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Branch de recuperação criada para a main local: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Branch de recuperação criada para a {1} local: {0}"
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "A branch origin/main é obrigatória para pacotes stable e extra."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "A branch origin/{0} é obrigatória para pacotes stable e extra."
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
 msgid "Remote refs changed during publication; retrying with their latest commits."
@@ -3742,16 +3743,17 @@ msgid "Commit or stash local changes before building a stable package."
 msgstr "Faça commit ou guarde as alterações locais antes de gerar um pacote estável."
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Sincronizar e publicar a main antes de iniciar o fluxo de pacote dela?\n"
+"Sincronizar e publicar a {0} antes de iniciar o fluxo de pacote dela?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (quando existir)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (quando existir)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
 #, python-brace-format
@@ -3761,26 +3763,26 @@ msgstr "Erro durante o merge: {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Publicar {0} por meio da main?\n"
+"Publicar {0} por meio da {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (quando existir)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Commits exclusivos da main local são preservados em backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Commits exclusivos da {1} local são preservados em backup/{1}-before-stable-*."
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr "As branches remotas {0} e main foram publicadas, mas não foi possível alinhar a main local: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "As branches remotas {0} e {2} foram publicadas, mas não foi possível alinhar a {2} local: {1}"
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format
