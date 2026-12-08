@@ -37,11 +37,16 @@ def _prepare_working_branch(bp, branch_type: str, expected_testing_branch: str =
             return ""
         return branch if _publish_testing_branch(bp, branch) else ""
     current = GitUtils.get_current_branch()
+    dry_run = getattr(bp, "dry_run_mode", False)
+    # The default branch can have changed since this clone was made. An origin
+    # that names none leaves the recorded one, which counts only while it exists.
+    if not dry_run:
+        GitUtils.refresh_default_branch()
     base = GitUtils.default_branch()
     if not base:
         bp.logger.log("red", _("Invalid target branch: {0}").format(_("unknown branch")))
         return ""
-    if getattr(bp, "dry_run_mode", False):
+    if dry_run:
         return base
     if current == base:
         return base if _publish_main(bp) else ""

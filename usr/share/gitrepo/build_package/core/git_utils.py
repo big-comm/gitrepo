@@ -988,20 +988,35 @@ class GitUtils:
     def default_branch() -> str:
         """Return the branch origin's pull requests land in: origin/HEAD, or
         main or master where the clone never learned it; empty when none of
-        them is known."""
+        them is known. A clone records origin/HEAD once, so it counts only
+        while the branch it names still exists; refresh_default_branch asks
+        origin again."""
         result = subprocess.run_git(
-            ["git", "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
+            ["git", "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"],
             capture_output=True,
             text=True,
             check=False,
             intent="ordinary",
         )
-        if result.returncode == 0 and result.stdout.strip().startswith("origin/"):
-            return result.stdout.strip().removeprefix("origin/")
+        target = result.stdout.strip() if result.returncode == 0 else ""
+        if target.startswith("refs/remotes/origin/") and GitUtils.ref_exists(target):
+            return target.removeprefix("refs/remotes/origin/")
         for name in ("main", "master"):
             if GitUtils.ref_exists(f"refs/remotes/origin/{name}"):
                 return name
         return ""
+
+    @staticmethod
+    def refresh_default_branch() -> bool:
+        """Ask origin for its default branch and record it as origin/HEAD."""
+        result = subprocess.run_git(
+            ["git", "remote", "set-head", "origin", "--auto"],
+            capture_output=True,
+            text=True,
+            check=False,
+            intent="ordinary",
+        )
+        return result.returncode == 0
 
     @staticmethod
     def get_head_sha() -> str:

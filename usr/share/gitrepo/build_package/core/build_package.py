@@ -549,11 +549,15 @@ class BuildPackage:
                 return
 
             auto_merge = merge_result[0] == 1  # True if "Create PR and auto-merge" is selected
+            target_branch = GitUtils.default_branch()
+            if not target_branch:
+                self.logger.log("red", _("Invalid target branch: {0}").format(_("unknown branch")))
+                return
 
             # Show summary
             data = [
                 (_("Source Branch"), selected_branch),
-                (_("Target Branch"), "main"),
+                (_("Target Branch"), target_branch),
                 (_("Auto-merge"), _("Yes") if auto_merge else _("No")),
             ]
 
@@ -567,7 +571,7 @@ class BuildPackage:
             # Create pull request
             if not self.github_api.ensure_github_token(self.logger):
                 return
-            pr_info = self.github_api.create_pull_request(selected_branch, "main", auto_merge, self.logger)
+            pr_info = self.github_api.create_pull_request(selected_branch, target_branch, auto_merge, self.logger)
 
             if pr_info and auto_merge and not pr_info.get("auto_merged"):
                 self.logger.log("yellow", _("The pull request is open but was not merged; the reason is above."))

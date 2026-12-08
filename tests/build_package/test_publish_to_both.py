@@ -17,11 +17,11 @@ def modules(build_package_modules, monkeypatch, tmp_path):
         ["git", "-C", str(repository), "remote", "add", "origin", "https://github.com/big-comm/ashyterm.git"],
         check=True,
     )
-    # What a clone records as origin's default branch
-    subprocess.run(
-        ["git", "-C", str(repository), "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"],
-        check=True,
-    )
+    # What a clone records as origin's default branch, and that branch
+    git = ["git", "-C", str(repository), "-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
+    subprocess.run([*git, "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+    subprocess.run([*git, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"], check=True)
     monkeypatch.chdir(repository)
     settings_module, token_store = build_package_modules
     tokens = {"big-comm": "tok-community", "biglinux": "tok-linux"}

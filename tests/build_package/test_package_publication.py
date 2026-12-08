@@ -363,6 +363,38 @@ def test_stable_promotion_goes_to_a_master_default_branch(tmp_path, monkeypatch,
     assert run_git(repository, "branch", "--show-current") == "dev-tester"
 
 
+def test_stable_follows_a_default_branch_changed_after_cloning(tmp_path, monkeypatch):
+    """A clone made while origin's default was master publishes to main once
+    origin's default moved there, though its origin/HEAD still says master."""
+    repository, remote = create_repository(tmp_path, "master")
+    run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(repository, "push", "origin", "master:main")
+    run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+    master_before = run_git(remote, "rev-parse", "refs/heads/master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._prepare_working_branch(bp, "stable") == "main"
+
+    assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "rev-parse", "refs/heads/master") == master_before
+
+
+def test_default_branch_skips_a_deleted_recorded_head(tmp_path, monkeypatch):
+    """An origin/HEAD naming a branch origin no longer has is not trusted."""
+    repository, _remote = create_repository(tmp_path, "master")
+    run_git(repository, "push", "origin", "master:main")
+    run_git(repository, "fetch", "origin")
+    run_git(repository, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/gone")
+    monkeypatch.chdir(repository)
+    assert GitUtils.default_branch() == "main"
+
+
 def test_alignment_failure_reports_that_remote_promotion_already_succeeded(monkeypatch):
     monkeypatch.setattr(package_operations, "_", lambda message: message)
     monkeypatch.setattr(GitUtils, "has_changes", staticmethod(lambda: False))
