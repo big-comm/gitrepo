@@ -5327,12 +5327,13 @@ msgstr "{0} birleştirme başarısız oldu: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Yerel ana dal için bir kurtarma dalı oluşturuldu: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Yerel {1} dalı için bir kurtarma dalı oluşturuldu: {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "Kararlı ve ekstra paketler için origin/main dalı gereklidir."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "Kararlı ve ekstra paketler için origin/{0} dalı gereklidir."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5345,16 +5346,17 @@ msgid "Commit or stash local changes before building a stable package."
 msgstr "Kararlı bir paket derlemeden önce yerel değişiklikleri commit'leyin veya stash yapın."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Paket iş akışını başlatmadan önce ana dalı eşzamanlayıp yayınlayalım mı?\n"
+"Paket iş akışını başlatmadan önce {0} dalını eşzamanlayıp yayınlayalım mı?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (varsa)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (varsa)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5365,26 +5367,26 @@ msgstr "Birleştirme sırasında hata oluştu: {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"{0} öğesini main üzerinden yayınlayalım mı?\n"
+"{0} öğesini {1} üzerinden yayınlayalım mı?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (varsa)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Sadece yerelde bulunan main commitleri backup/main-before-stable-* içinde korunur."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Sadece yerelde bulunan {1} commitleri backup/{1}-before-stable-* içinde korunur."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr "Uzak dallar {0} ve main yayınlandı, ancak yerel ana dal hizalanamadı: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Uzak dallar {0} ve {2} yayınlandı, ancak yerel {2} dalı hizalanamadı: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format

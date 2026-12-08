@@ -308,11 +308,11 @@ class GitHubAPI:
     @staticmethod
     def _package_workflow_dispatch(package_name, branch_type, new_branch, tmate_option, logger, package_directory=""):
         repo_name = GitUtils.get_repo_name()
-        # Stable, priority and extra packages are published only from main: the
-        # package operation merges and pushes main before triggering the
-        # workflow and then restores the user's working branch.
+        # Stable, priority and extra packages are published only from the
+        # default branch: the package operation merges and pushes it before
+        # triggering the workflow and then restores the user's working branch.
         if branch_type in ("stable", "priority", "extra"):
-            workflow_branch = "main"
+            workflow_branch = GitUtils.default_branch()
         else:
             workflow_branch = new_branch or GitUtils.get_current_branch()
         if not repo_name or not workflow_branch:

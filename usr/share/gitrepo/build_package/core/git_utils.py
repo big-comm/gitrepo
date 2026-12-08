@@ -985,6 +985,25 @@ class GitUtils:
         return result.returncode == 0
 
     @staticmethod
+    def default_branch() -> str:
+        """Return the branch origin's pull requests land in: origin/HEAD, or
+        main or master where the clone never learned it; empty when none of
+        them is known."""
+        result = subprocess.run_git(
+            ["git", "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+            intent="ordinary",
+        )
+        if result.returncode == 0 and result.stdout.strip().startswith("origin/"):
+            return result.stdout.strip().removeprefix("origin/")
+        for name in ("main", "master"):
+            if GitUtils.ref_exists(f"refs/remotes/origin/{name}"):
+                return name
+        return ""
+
+    @staticmethod
     def get_head_sha() -> str:
         """Return the current HEAD revision, or an empty string outside a repo."""
         result = subprocess.run_git(
