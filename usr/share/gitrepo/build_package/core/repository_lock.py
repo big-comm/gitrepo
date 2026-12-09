@@ -32,20 +32,21 @@ class RepositoryBusy(RuntimeError):
 
 
 def _lock_path() -> str:
-    # In the checkout's own git directory, .git/worktrees/<name> for a linked
-    # worktree: one per checkout, and never a file of the working tree, where
-    # the next commit would take it in.
+    # In the git directory every worktree of the repository shares, since they
+    # share refs/stash and the branches a journey moves; never a file of the
+    # working tree, where the next commit would take it in. Empty where git
+    # names no repository, which has nothing to lock.
     result = subprocess.run_git(
-        ["git", "rev-parse", "--path-format=absolute", "--git-path", LOCK_FILE_NAME],
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
         check=False,
         intent="ordinary",
     )
-    if result.returncode == 0:
-        return result.stdout.rstrip("\n")
-    return os.path.join(os.getcwd(), LOCK_FILE_NAME)
+    if result.returncode != 0:
+        return ""
+    return os.path.join(result.stdout.removesuffix("\n"), LOCK_FILE_NAME)
 
 
 def journey_running() -> bool:
@@ -79,9 +80,11 @@ def repository_operation(name: str) -> Iterator[None]:
 
     descriptor = None
     try:
+        lock_path = _lock_path()
         try:
-            descriptor = os.open(_lock_path(), os.O_CREAT | os.O_RDWR, 0o600)
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if lock_path:
+                descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
             if descriptor is not None and error.errno in (errno.EACCES, errno.EAGAIN):
                 raise RepositoryBusy(current_holder() or name) from error
