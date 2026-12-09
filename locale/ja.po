@@ -8518,3 +8518,66 @@ msgstr "GitHubがプッシュを拒否しました: {0} と origin/{0} のコミ
 #, python-brace-format
 msgid "Use Download updates to merge origin/{0} into {0}, then build the package again."
 msgstr "「アップデートをダウンロード」を使って origin/{0} を {0} にマージしてから、もう一度パッケージをビルドしてください。"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+#: usr/share/gitrepo/build_package/core/build_package.py:656
+msgid "With --build testing: publish the branch and start the workflow without asking"
+msgstr "--build testing と併用: 確認せずにブランチを公開し、ワークフローを開始します"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+#: usr/share/gitrepo/build_package/core/build_package.py:665
+msgid "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr "--build と併用: リポジトリに複数のパッケージがある場合にビルドするパッケージのディレクトリ (複数指定可)"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+#: usr/share/gitrepo/build_package/core/build_package.py:670
+msgid "--yes and --package apply only to --build."
+msgstr "--yes と --package は --build と併用した場合にのみ有効です。"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+#: usr/share/gitrepo/build_package/core/build_package.py:674
+msgid "--yes builds only testing packages."
+msgstr "--yes は testing パッケージだけをビルドします。"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+#: usr/share/gitrepo/build_package/core/build_package.py:676
+msgid "--yes builds committed work: commit first and leave out --commit."
+msgstr "--yes はコミット済みの作業だけをビルドします: 先にコミットし、--commit は省略してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+#: usr/share/gitrepo/build_package/core/package_operations.py:46
+msgid "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr "ワーキングツリーにコミットされていない変更があります: --yes でビルドする前にコミットしてください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+#: usr/share/gitrepo/build_package/core/package_operations.py:48
+msgid "This repository holds several packages: name them with --package to build with --yes."
+msgstr "このリポジトリには複数のパッケージがあります: --yes でビルドするには --package で指定してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+#: usr/share/gitrepo/build_package/core/package_operations.py:50
+msgid "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr "GitHubトークンが保存されていません: 設定するには、--yes なしで bpkg を一度実行してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+#: usr/share/gitrepo/build_package/core/package_operations.py:65
+msgid "This repository builds a single package: leave out --package."
+msgstr "このリポジトリはパッケージを 1 つだけビルドします: --package は省略してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+#: usr/share/gitrepo/build_package/core/package_operations.py:66
+#, python-brace-format
+msgid "No package directory {0} here; the packages are: {1}"
+msgstr "パッケージディレクトリ {0} はここにありません。パッケージ: {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "それでもすべてビルドしますか？"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "PKGBUILD の読み取りでワーキングツリーが変更されました: --yes でビルドする前に、変更をコミットするか削除してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "GitHub のユーザー名が見つからないため、個人ブランチに名前がありません: --yes なしで bpkg を一度実行するか、git config gitrepo.personalBranch で設定してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "origin にはすでに {0} がありますが、このチェックアウトは取得していません: --yes でビルドする前に同期してください。"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "origin が {0} を持っているかどうか応答しませんでした: 何も作成されていません。"

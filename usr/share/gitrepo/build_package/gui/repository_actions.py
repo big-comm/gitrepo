@@ -69,7 +69,7 @@ class RepositoryActionsMixin:
     def _show_commit_branch_dialog(self, current_branch, dev_branch, is_protected):
         """Show dialog to confirm target branch for commit"""
         push = not getattr(self, "_pending_commit_only", False)
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         if is_protected:
             dialog.set_heading(_("⚠️ Commit to Protected Branch?"))
             dialog.set_body(
@@ -92,7 +92,7 @@ class RepositoryActionsMixin:
         dialog.set_extra_child(self._build_commit_branch_content(current_branch, dev_branch, is_protected, push))
         self._add_commit_branch_responses(dialog, current_branch, dev_branch, is_protected)
         dialog.connect("response", self._on_commit_branch_response, current_branch, dev_branch)
-        dialog.present()
+        dialog.present(self)
 
     @staticmethod
     def _build_commit_branch_content(current_branch, dev_branch, is_protected, push=True):
@@ -285,7 +285,7 @@ class RepositoryActionsMixin:
             self.show_toast(_("Repository is already up to date"))
             return
 
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         dialog.set_heading(_("Available Branches"))
         dialog.set_body("")
 
@@ -337,7 +337,7 @@ class RepositoryActionsMixin:
         dialog.set_default_response("review")
         dialog.set_close_response("cancel")
         dialog.connect("response", self._on_pull_branch_response, review, branch_list)
-        dialog.present()
+        dialog.present(self)
 
     def _on_pull_branch_response(self, _dialog, response, review, branch_list):
         """Prepare the selected branch for the existing file review."""
@@ -489,7 +489,7 @@ class RepositoryActionsMixin:
         from gitrepo.build_package.core.token_store import TokenStore
 
         organization = self.build_package.organization
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         dialog.set_heading(_("GitHub Token Setup"))
         dialog.set_body(
             _(
@@ -532,10 +532,7 @@ class RepositoryActionsMixin:
 
                 if not token_text:
                     self.show_error_toast(_("Paste the access token first."))
-                    dialog.close()
                     return
-
-                dialog.set_response_enabled("save", False)
 
                 def store_token():
                     saved = TokenStore.upsert(organization, token_text)
@@ -543,7 +540,6 @@ class RepositoryActionsMixin:
                     GLib.idle_add(finish_store, verified)
 
                 def finish_store(saved):
-                    dialog.close()
                     if not saved:
                         self.show_error_dialog(
                             _(
@@ -563,8 +559,6 @@ class RepositoryActionsMixin:
                     return False
 
                 threading.Thread(target=store_token, daemon=True).start()
-            else:
-                dialog.close()
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self)

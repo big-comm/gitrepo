@@ -8562,3 +8562,66 @@ msgstr "GitHub avviste push: {0} og origin/{0} har forskjellige commits ({1} bar
 #, python-brace-format
 msgid "Use Download updates to merge origin/{0} into {0}, then build the package again."
 msgstr "Bruk «Last ned oppdateringer» for å slå sammen origin/{0} inn i {0}, og bygg deretter pakken på nytt."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+#: usr/share/gitrepo/build_package/core/build_package.py:656
+msgid "With --build testing: publish the branch and start the workflow without asking"
+msgstr "Med --build testing: publiserer grenen og starter arbeidsflyten uten å spørre"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+#: usr/share/gitrepo/build_package/core/build_package.py:665
+msgid "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr "Med --build: pakkemappen som skal bygges når et repository inneholder flere (kan gjentas)"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+#: usr/share/gitrepo/build_package/core/build_package.py:670
+msgid "--yes and --package apply only to --build."
+msgstr "--yes og --package gjelder bare for --build."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+#: usr/share/gitrepo/build_package/core/build_package.py:674
+msgid "--yes builds only testing packages."
+msgstr "--yes bygger bare testing-pakker."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+#: usr/share/gitrepo/build_package/core/build_package.py:676
+msgid "--yes builds committed work: commit first and leave out --commit."
+msgstr "--yes bygger bare arbeid som er committet: commit først og utelat --commit."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+#: usr/share/gitrepo/build_package/core/package_operations.py:46
+msgid "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr "Arbeidstreet har endringer som ikke er committet: commit dem før du bygger med --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+#: usr/share/gitrepo/build_package/core/package_operations.py:48
+msgid "This repository holds several packages: name them with --package to build with --yes."
+msgstr "Dette repositoriet inneholder flere pakker: angi dem med --package for å bygge med --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+#: usr/share/gitrepo/build_package/core/package_operations.py:50
+msgid "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr "Ingen GitHub-nøkkel er lagret: kjør bpkg én gang uten --yes for å sette opp en."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+#: usr/share/gitrepo/build_package/core/package_operations.py:65
+msgid "This repository builds a single package: leave out --package."
+msgstr "Dette repositoriet bygger én pakke: utelat --package."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+#: usr/share/gitrepo/build_package/core/package_operations.py:66
+#, python-brace-format
+msgid "No package directory {0} here; the packages are: {1}"
+msgstr "Ingen pakkemappe {0} her; pakkene er: {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "Bygg alle likevel?"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "Lesing av PKGBUILD endret arbeidstreet: commit eller fjern endringene før du bygger med --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "GitHub-brukernavnet ditt ble ikke funnet, så den personlige grenen har ikke noe navn: kjør bpkg én gang uten --yes, eller angi det med git config gitrepo.personalBranch."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "origin har allerede {0}, som denne kopien ikke har hentet: synkroniser før du bygger med --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "origin svarte ikke på om den har {0}; ingenting ble opprettet."

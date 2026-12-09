@@ -268,7 +268,7 @@ class AURWidget(Gtk.Box):
         self.timestamp_row.set_subtitle(_("GitHub Actions workflow — no local branch is created"))
 
         # Create confirmation dialog with better formatting
-        dialog = Adw.MessageDialog.new(self.get_root(), _("Confirm AUR Build"), "")
+        dialog = Adw.AlertDialog.new(_("Confirm AUR Build"), "")
 
         # Create custom content box for better layout
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -322,7 +322,6 @@ class AURWidget(Gtk.Box):
                 self.emit("aur-build-requested", package_name, tmate_enabled)
                 # Clear form after successful build request
                 self.on_clear_clicked(None)
-            dialog.close()
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self.get_root())

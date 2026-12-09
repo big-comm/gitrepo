@@ -1,4 +1,3 @@
-# intentional-log: this CLI menu renders choices and validation feedback to stdout.
 #
 # cli/cli_menu.py - Interactive menu system for CLI interface
 #

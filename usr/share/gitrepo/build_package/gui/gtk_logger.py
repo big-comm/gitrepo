@@ -1,4 +1,3 @@
-# intentional-log: this module is the explicit console fallback for GUI diagnostics.
 #
 # gui/gtk_logger.py - GTK Logger implementation for GUI interface
 #
@@ -141,19 +140,18 @@ class GTKLogger:
             from gi.repository import Adw
 
             # Create error dialog
-            dialog = Adw.MessageDialog.new(self.main_window, _("Fatal Error"), message)
+            dialog = Adw.AlertDialog.new(_("Fatal Error"), message)
             dialog.add_response("ok", _("OK"))
             dialog.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
             dialog.set_default_response("ok")
 
             def on_response(dialog, response):
                 if response == "ok":
-                    dialog.close()
                     # Exit application
                     self.main_window.get_application().quit()
 
             dialog.connect("response", on_response)
-            dialog.present()
+            dialog.present(self.main_window)
 
         except Exception as e:
             # Fallback to console exit if dialog fails

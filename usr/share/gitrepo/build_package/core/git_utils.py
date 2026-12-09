@@ -63,13 +63,17 @@ def _pkgbuild_directory(repo_path: str, package_directory: str = "") -> str:
     """
     if not repo_path:
         return ""
+    if package_directory:
+        # Never the root PKGBUILD: a branch without this directory holds
+        # another package there.
+        if package_directory not in _package_directories(repo_path):
+            return ""
+        return os.path.normpath(os.path.join(repo_path, package_directory))
     for relative_directory in ("", "pkgbuild"):
         directory = _owned_pkgbuild(repo_path, relative_directory)
         if directory:
             return directory
     packages = _package_directories(repo_path)
-    if package_directory:
-        return os.path.normpath(os.path.join(repo_path, package_directory)) if package_directory in packages else ""
     return os.path.normpath(os.path.join(repo_path, packages[0])) if len(packages) == 1 else ""
 
 
@@ -983,6 +987,23 @@ class GitUtils:
             intent="ordinary",
         )
         return result.returncode == 0
+
+    @staticmethod
+    def remote_branch_exists(branch: str) -> bool | None:
+        """Ask origin itself whether it has *branch*, fetched here or not; None when origin did not answer."""
+        ref = f"refs/heads/{branch}"
+        result = subprocess.run_git(
+            ["git", "ls-remote", "--exit-code", "--heads", "origin", ref],
+            capture_output=True,
+            text=True,
+            check=False,
+            intent="ordinary",
+        )
+        # 2 is ls-remote's answer for no matching ref; the pattern also matches
+        # ref tails such as refs/heads/other/<ref>, so compare whole names.
+        if result.returncode not in (0, 2):
+            return None
+        return any(line.split("\t", 1)[-1] == ref for line in result.stdout.split("\n"))
 
     @staticmethod
     def default_branch() -> str:

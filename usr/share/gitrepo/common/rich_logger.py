@@ -1,7 +1,5 @@
 """Rich console and file logger shared by both command-line applications."""
 
-# intentional-log: terminal output and the optional repository log are this class's public contract.
-
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
