@@ -20,6 +20,13 @@ url="https://github.com/big-comm/${pkgname}"
 source=("${pkgname}::git+${url}.git#branch=main")
 b2sums=('SKIP')
 
+build() {
+    cd "${pkgname}" || return
+    # A reused source tree may hold catalogs of languages removed since.
+    rm -rf usr/share/locale
+    bash locale/compile-catalogs.sh
+}
+
 check() {
     cd "${pkgname}" || return
     PYTHONPATH="$PWD/usr/share" python -m pytest -q
