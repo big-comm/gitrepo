@@ -27,6 +27,12 @@ def _bumper(tmp_path, **overrides):
     return SimpleNamespace(**context)
 
 
+def _plan(context, level):
+    """The bump a published package would make, without commit history."""
+    entry = version_bumper._writable_version_entry(context)
+    return version_bumper._bump_entry(entry, level) if entry else None
+
+
 def _repository(tmp_path, version="1.2.3"):
     (tmp_path / "PKGBUILD").write_text("pkgname=widgets\n", encoding="utf-8")
     source = tmp_path / "widgets.py"
@@ -38,7 +44,7 @@ def test_planning_a_bump_changes_nothing_on_disk(tmp_path):
     source = _repository(tmp_path)
     before = source.read_bytes()
 
-    plan = version_bumper.plan_version_bump(_bumper(tmp_path), "feat: add a thing")
+    plan = _plan(_bumper(tmp_path), "minor")
 
     assert plan.new_version == "1.3.0"
     assert plan.current_version == "1.2.3"
@@ -56,7 +62,7 @@ def test_a_typed_declaration_is_bumped_in_place(tmp_path):
     )
     context = _bumper(tmp_path)
 
-    plan = version_bumper.plan_version_bump(context, "fix: repair a thing")
+    plan = _plan(context, "patch")
 
     assert plan.new_version == "1.2.4"
     assert version_bumper.publish_version_bump(context, plan) is True
@@ -90,7 +96,7 @@ def test_publishing_the_plan_keeps_the_original_permissions(tmp_path):
     os.chmod(source, 0o644)
     context = _bumper(tmp_path)
 
-    plan = version_bumper.plan_version_bump(context, "feat: add a thing")
+    plan = _plan(context, "minor")
     assert version_bumper.publish_version_bump(context, plan) is True
 
     assert 'APP_VERSION = "1.3.0"' in source.read_text(encoding="utf-8")
@@ -110,7 +116,7 @@ def test_a_symlinked_candidate_never_rewrites_a_file_outside_the_repository(tmp_
     (repository / "widgets.py").symlink_to(victim)
 
     context = _bumper(repository)
-    plan = version_bumper.plan_version_bump(context, "feat: add a thing")
+    plan = _plan(context, "minor")
 
     assert plan is None
     assert victim.read_bytes() == original
@@ -122,7 +128,7 @@ def test_a_failed_write_leaves_the_source_byte_identical(tmp_path, monkeypatch):
     source = _repository(tmp_path)
     before = source.read_bytes()
     context = _bumper(tmp_path)
-    plan = version_bumper.plan_version_bump(context, "feat: add a thing")
+    plan = _plan(context, "minor")
 
     def failing_write(path, content, *, mode=0o600):
         raise OSError("No space left on device")
@@ -158,34 +164,14 @@ def _publishing_context(tmp_path, monkeypatch, menu):
         logger=Logger(),
         repo_path=str(tmp_path),
         github_user_name="tester",
-        last_commit_type=None,
         _app_version_cache=None,
         _app_version_warning_shown=False,
         dry_run_mode=False,
     )
 
 
-def test_the_confirmation_names_the_exact_version_change(tmp_path, monkeypatch):
-    _repository(tmp_path)
-    menu = Menu(answer=False)
-    context = _publishing_context(tmp_path, monkeypatch, menu)
-
-    assert commit_operations.commit_and_push(context) is False
-
-    assert "1.2.3 → 1.3.0" in menu.question
-    assert "widgets.py" in menu.question
-
-
-def test_declining_the_confirmation_leaves_the_version_untouched(tmp_path, monkeypatch):
-    source = _repository(tmp_path)
-    before = source.read_bytes()
-    context = _publishing_context(tmp_path, monkeypatch, Menu(answer=False))
-
-    assert commit_operations.commit_and_push(context) is False
-    assert source.read_bytes() == before
-
-
-def test_a_dry_run_reviews_the_bump_without_writing_it(tmp_path, monkeypatch):
+def test_publishing_a_commit_leaves_the_version_alone(tmp_path, monkeypatch):
+    """The version moves when a package is published, never on a commit."""
     source = _repository(tmp_path)
     before = source.read_bytes()
     menu = Menu(answer=True)
@@ -194,22 +180,5 @@ def test_a_dry_run_reviews_the_bump_without_writing_it(tmp_path, monkeypatch):
 
     assert commit_operations.commit_and_push(context) is True
 
-    assert "1.2.3 → 1.3.0" in menu.question
+    assert "1.3.0" not in str(menu.question)
     assert source.read_bytes() == before
-
-
-def test_publication_stops_when_the_reviewed_bump_cannot_be_written(tmp_path, monkeypatch):
-    _repository(tmp_path)
-    context = _publishing_context(tmp_path, monkeypatch, Menu(answer=True))
-
-    monkeypatch.setattr(commit_operations, "publish_version_bump", lambda _context, _plan: False)
-    monkeypatch.setattr(
-        commit_operations,
-        "execute_commit",
-        lambda *args, **kwargs: pytest.fail("nothing may be committed after a failed bump"),
-    )
-
-    # execute_commit fails the test if it runs, so returning False here proves
-    # the publication stopped rather than committing without the reviewed bump.
-    assert commit_operations.commit_and_push(context) is False
-    assert any(style == "red" for style, _message in context.logger.messages)

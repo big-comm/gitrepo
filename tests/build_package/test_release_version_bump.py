@@ -1,5 +1,6 @@
 """A package build bumps APP_VERSION for commits that never passed gitrepo's commit flow."""
 
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -140,3 +141,99 @@ def test_setting_disables_release_bump(tmp_path, monkeypatch):
 
     assert context.menu.questions == []
     assert 'APP_VERSION = "1.2.3"' in _version(repository)
+
+
+METAINFO = """<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.example.widgets</id>
+  <releases>
+    <release version="1.2.3" date="2026-01-02"/>
+  </releases>
+</component>
+"""
+
+
+def _with_metainfo(repository: Path, content: str = METAINFO) -> Path:
+    metainfo = repository / "usr" / "share" / "metainfo" / "org.example.widgets.metainfo.xml"
+    metainfo.parent.mkdir(parents=True)
+    metainfo.write_text(content, encoding="utf-8")
+    run_git(repository, "add", ".")
+    run_git(repository, "commit", "-m", "Add the metainfo")
+    return metainfo
+
+
+def test_bump_lists_release_in_metainfo(tmp_path, monkeypatch):
+    repository = _repository(tmp_path)
+    metainfo = _with_metainfo(repository)
+    _commit(repository, "feat: add a thing")
+    monkeypatch.chdir(repository)
+    context = _context(repository)
+
+    assert package_operations._commit_release_bump(context) is True
+
+    today = date.today().isoformat()
+    assert f'<release version="1.3.0" date="{today}"/>' in metainfo.read_text(encoding="utf-8")
+    committed = run_git(repository, "show", "--name-only", "--format=", "HEAD").stdout.split()
+    assert committed == ["usr/share/metainfo/org.example.widgets.metainfo.xml", "widgets.py"]
+    assert "usr/share/metainfo/org.example.widgets.metainfo.xml" in context.menu.questions[0]
+
+
+def test_unreadable_metainfo_still_bumps(tmp_path, monkeypatch):
+    repository = _repository(tmp_path)
+    metainfo = _with_metainfo(repository, "<component><releases>\n")
+    _commit(repository, "fix: a thing")
+    monkeypatch.chdir(repository)
+    context = _context(repository)
+
+    assert package_operations._commit_release_bump(context) is True
+
+    assert 'APP_VERSION = "1.2.4"' in _version(repository)
+    assert metainfo.read_text(encoding="utf-8") == "<component><releases>\n"
+    assert any("org.example.widgets.metainfo.xml" in message for _style, message in context.logger.messages)
+
+
+def test_failed_metainfo_write_restores_version(tmp_path, monkeypatch):
+    repository = _repository(tmp_path)
+    _with_metainfo(repository)
+    _commit(repository, "feat: add a thing")
+    head = run_git(repository, "rev-parse", "HEAD").stdout
+    monkeypatch.chdir(repository)
+    real_write = version_bumper.atomic_write_text
+
+    def write(path, content, *, mode=0o600):
+        if str(path).endswith(".metainfo.xml"):
+            raise OSError("No space left on device")
+        real_write(path, content, mode=mode)
+
+    monkeypatch.setattr(version_bumper, "atomic_write_text", write)
+
+    assert package_operations._commit_release_bump(_context(repository)) is False
+
+    assert 'APP_VERSION = "1.2.3"' in _version(repository)
+    assert run_git(repository, "rev-parse", "HEAD").stdout == head
+
+
+@pytest.mark.parametrize(("branch_type", "bumps"), [("testing", False), ("stable", True), ("extra", True)])
+def test_only_published_packages_bump(monkeypatch, branch_type, bumps):
+    bumped = []
+
+    def bump(_bp):
+        bumped.append(True)
+        return False  # stop the journey right after the bump decision
+
+    monkeypatch.setattr(package_operations, "_refuse_before_changes", lambda _bp: False)
+    monkeypatch.setattr(package_operations, "_testing_branch_for_current", lambda _bp, _expected="": "dev-tester")
+    monkeypatch.setattr(package_operations, "_missing_tokens", lambda _bp: [])
+    monkeypatch.setattr(package_operations, "_commit_pending_changes", lambda _bp, _message: True)
+    monkeypatch.setattr(package_operations, "_commit_release_bump", bump)
+    monkeypatch.setattr(package_operations, "_choose_package_directories", lambda _bp: None)
+    bp = SimpleNamespace(
+        is_git_repo=True,
+        logger=Logger(),
+        github_api=SimpleNamespace(ensure_github_token=lambda _logger: True),
+        branch_types=lambda: ("testing", "stable", "extra"),
+    )
+
+    package_operations.commit_and_generate_package(bp, branch_type)
+
+    assert bool(bumped) is bumps

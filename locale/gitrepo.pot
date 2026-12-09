@@ -3089,12 +3089,6 @@ msgid   "Update the package version automatically"
 msgstr  ""
 
 #
-# File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line: 263
-msgid   "When publishing a typed commit, calculate the next version from the "
-        "selected change type."
-msgstr  ""
-
-#
 # File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line: 269
 msgid   "Reset all Build Package settings"
 msgstr  ""
@@ -4606,12 +4600,6 @@ msgstr  ""
 #
 # File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 310
 msgid   "APP_VERSION constant not found. Skipping automatic version bump."
-msgstr  ""
-
-#
-# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 349
-#, python-brace-format
-msgid   "Could not update APP_VERSION ({0}). Reason: {1}"
 msgstr  ""
 
 #
@@ -6273,8 +6261,8 @@ msgid   "Publish these changes?\n"
         "origin BRANCH\n"
         "Branch: {0}\n"
         "Message: {1}\n"
-        "{2}Files:\n"
-        "{3}"
+        "Files:\n"
+        "{2}"
 msgstr  ""
 
 #
@@ -6285,14 +6273,8 @@ msgid   "Commit these changes locally?\n"
         "Nothing is pushed; origin/BRANCH stays unchanged.\n"
         "Branch: {0}\n"
         "Message: {1}\n"
-        "{2}Files:\n"
-        "{3}"
-msgstr  ""
-
-#
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 123
-#, python-brace-format
-msgid   "Version: {0} → {1} ({2}) in {3}\n"
+        "Files:\n"
+        "{2}"
 msgstr  ""
 
 #
@@ -6379,12 +6361,6 @@ msgstr  ""
 #
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 296
 msgid   "Dry run completed; no files or refs were changed."
-msgstr  ""
-
-#
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 302
-msgid   "Publication stopped because the reviewed version bump could not be "
-        "written."
 msgstr  ""
 
 #
@@ -9783,7 +9759,7 @@ msgstr  ""
 msgid  "Bump the version for this package?\n"
         "Version: {0} → {1} ({2}) in {3}\n"
         "Commits since the last version change: {4}\n"
-        "Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+        "Command: git commit -m \"chore: bump version to {1}\" -- {5}"
 msgstr  ""
 
 #
@@ -10005,4 +9981,88 @@ msgstr  ""
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
 #, python-brace-format
 msgid   "origin did not answer whether it has {0}; nothing was created."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 449
+#, python-brace-format
+msgid   "{0} was left without the new release: {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 450
+msgid   "not a regular file inside the repository"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 489
+#, python-brace-format
+msgid   "Could not update {0}: {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 501
+#, python-brace-format
+msgid   "Release {0} listed in {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 134
+#, python-brace-format
+msgid   "New release in: {0}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 35
+#, python-brace-format
+msgid   "origin did not answer whether it has the tag {0}: {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 39
+#, python-brace-format
+msgid   "Tag {0} already exists on origin."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 43
+#, python-brace-format
+msgid   "origin/{0} could not be read, so no release tag was created."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 47
+#, python-brace-format
+msgid   "Tag this release?\n"
+        "Tag: {0}\n"
+        "Commit: {1} (origin/{2})\n"
+        "Commands: git tag -a {0} -m \"Version {3}\" {1} → git push origin refs/tags/{0}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 55
+msgid   "Release tag skipped."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 60
+#, python-brace-format
+msgid   "The tag {0} could not be created: {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 67
+#, python-brace-format
+msgid   "The tag {0} could not be pushed: {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/release_tag.py, line: 69
+#, python-brace-format
+msgid   "Tag {0} published."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line: 293
+msgid   "When a stable or extra package is published, raise the version from the commits since the last one and list it in the AppStream metainfo."
 msgstr  ""

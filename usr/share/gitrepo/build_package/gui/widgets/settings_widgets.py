@@ -289,7 +289,10 @@ class BehaviorSettingsWidget(Gtk.Box):
         self.auto_version_row = Adw.SwitchRow()
         self.auto_version_row.set_title(_("Update the package version automatically"))
         self.auto_version_row.set_subtitle(
-            _("When publishing a typed commit, calculate the next version from the selected change type.")
+            _(
+                "When a stable or extra package is published, raise the version from the commits since the last "
+                "one and list it in the AppStream metainfo."
+            )
         )
         self.auto_version_row.connect("notify::active", self._on_auto_version_changed)
         version_group.add(self.auto_version_row)

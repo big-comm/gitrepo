@@ -42,7 +42,6 @@ class BuildPackage:
         self.organization = self.args.organization or DEFAULT_ORGANIZATION
         self.repo_workflow = f"{self.organization}/build-package"
         self.console = Console()  # Add console object for colorful prompts
-        self.last_commit_type = None
         self._app_version_cache = None
         self._app_version_warning_shown = False
 
@@ -113,7 +112,6 @@ class BuildPackage:
         self.is_git_repo = GitUtils.is_git_repo()
         self.repo_name = GitUtils.get_repo_name()
         self.repo_path = GitUtils.get_repo_root_path()
-        self.last_commit_type = None
         self.last_operation_details = {}
         self._app_version_cache = None
         self._app_version_warning_shown = False
@@ -226,7 +224,6 @@ class BuildPackage:
         emoji, commit_type = self.show_commit_type_menu()
 
         if emoji is None or commit_type is None:
-            self.last_commit_type = None
             return None
 
         # Step 2: Get commit description
@@ -238,10 +235,8 @@ class BuildPackage:
             description = input()
 
             if not description:
-                self.last_commit_type = None
                 return None
 
-            self.last_commit_type = None
             return description
         else:
             # For conventional commits, get description
@@ -251,21 +246,13 @@ class BuildPackage:
             description = input()
 
             if not description:
-                self.last_commit_type = None
                 return None
 
-            self.last_commit_type = commit_type
             return f"{emoji} {commit_type}: {description}"
 
     def custom_commit_prompt(self):
         """Gets commit message from user with type selection"""
         return self.get_commit_message_with_type()
-
-    def apply_auto_version_bump(self, commit_message, explicit_type=None):
-        """Automatically bumps APP_VERSION based on commit metadata."""
-        from .version_bumper import apply_auto_version_bump as _bump
-
-        return _bump(self, commit_message, explicit_type)
 
     def build_aur_package(self) -> bool:
         """Triggers workflow to build an AUR package"""
