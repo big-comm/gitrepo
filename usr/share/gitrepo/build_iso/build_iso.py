@@ -173,7 +173,8 @@ class BuildISO:
 
         parser.add_argument(
             "--secureboot",
-            action="store_true",
+            action=argparse.BooleanOptionalAction,
+            default=True,
             help=_("Boot the image through the signed BigLinux loader (local builds with a Big kernel)"),
         )
 
@@ -391,7 +392,7 @@ class BuildISO:
             kernels = local_kernel_choices(current_big, big_series)
         else:
             # The remote workflow's own build script has no Big kernel yet.
-            kernels = [kernel for kernel in VALID_KERNELS if kernel != "big"]
+            kernels = [kernel for kernel in VALID_KERNELS if not kernel.startswith("big")]
         names = [kernel_display_name(kernel, current_big) for kernel in kernels]
         result = self.menu.show_menu(_("Choose the {0} version:").format("[yellow]KERNEL[/]"), names + [_("Back")])
 
@@ -418,13 +419,13 @@ class BuildISO:
             return True
         result = self.menu.show_menu(
             _("Boot the image through the signed {0} loader?").format("[yellow]Big Secure Boot[/]"),
-            [_("No"), _("Yes"), _("Back")],
+            [_("Yes"), _("No"), _("Back")],
         )
 
         if result is None or result[0] == 2:
             return False
 
-        self.secureboot = result[0] == 1
+        self.secureboot = result[0] == 0
         return True
 
     def get_debug(self) -> bool:
