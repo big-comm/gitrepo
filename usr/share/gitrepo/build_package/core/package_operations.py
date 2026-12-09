@@ -12,14 +12,87 @@ from gitrepo.common.child_process import authorize_destructive_git
 from .confirmation import StructuredConfirmation
 from .git_status import display_path
 from .git_utils import GitUtils
-from .package_selection import PackageSelection, package_choices
+from .package_selection import PackageChoice, PackageSelection, main_package, ordered_directories, package_choices
 from gitrepo.common.translation import _
 
 from .commit_operations import commit_and_push
-from .config import DESTINATION_NAMES
+from .config import DESTINATION_NAMES, VALID_BRANCHES
 from .github_api import GitHubAPI
 from .token_store import TokenStore
 from .repository_lock import journey
+
+
+def _confirm_publication(bp, question: str) -> bool:
+    """Ask before one step of the requested publication; --yes answered it already."""
+    if getattr(bp, "assume_yes", False):
+        bp.logger.log("cyan", question)
+        return True
+    return bp.menu.confirm(StructuredConfirmation(question), default_yes=False)
+
+
+def _named_selection(packages: list[str], wanted: list[str]) -> PackageSelection:
+    """The packages --package names, marked as the chooser would mark them."""
+    main = main_package(packages, GitUtils.get_repo_name() or "")
+    selection = PackageSelection([PackageChoice(directory) for directory in ordered_directories(packages, main)], main)
+    for directory in wanted:
+        selection.set_selected(directory, True)
+    return selection
+
+
+def _unknown_packages(bp, packages: list[str]) -> list[str]:
+    return [directory for directory in getattr(bp, "package_choice", None) or [] if directory not in packages]
+
+
+def _refuse_before_changes(bp) -> bool:
+    """Refuse, before a branch is created, committed or pushed, a --package that does
+    not exist and, with --yes, anything that would need an answer."""
+    packages = GitUtils.list_package_directories()
+    assume_yes = getattr(bp, "assume_yes", False)
+    wanted = getattr(bp, "package_choice", None)
+    selection = _named_selection(packages, wanted) if len(packages) > 1 and wanted else None
+    if _unknown_packages(bp, packages):
+        reason = _package_choice_error(bp, packages)
+    elif selection and selection.needs_order_warning and not assume_yes:
+        question = selection.order_warning_text() + "\n" + _("Build them all anyway?")
+        if bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
+            return False
+        bp.logger.log("yellow", _("Package build cancelled."))
+        return True
+    elif not assume_yes:
+        return False
+    elif GitUtils.has_changes():
+        reason = _("The working tree has uncommitted changes: commit them before building with --yes.")
+    elif len(packages) > 1 and not wanted:
+        reason = _("This repository holds several packages: name them with --package to build with --yes.")
+    elif selection and selection.needs_order_warning:
+        reason = selection.order_warning_text()
+    elif not bp.github_api.get_github_token_optional():
+        reason = _("No GitHub token is saved: run bpkg once without --yes to set one up.")
+    elif missing := _missing_tokens(bp):
+        reason = _("No access token is saved for {0}; save one in Settings to publish there too.").format(
+            ", ".join(missing)
+        )
+    else:
+        directories = wanted if len(packages) > 1 else [""]
+        # _package_name reports an unreadable PKGBUILD itself.
+        if not all(_package_name(bp, directory) for directory in directories):
+            return True
+        if not GitUtils.has_changes():
+            return False
+        # makepkg --printsrcinfo sources the PKGBUILD, which may write files.
+        reason = _(
+            "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+        )
+    bp.logger.log("red", reason)
+    return True
+
+
+def _package_choice_error(bp, packages: list[str]) -> str:
+    if not packages:
+        return _("This repository builds a single package: leave out --package.")
+    return _("No package directory {0} here; the packages are: {1}").format(
+        ", ".join(_unknown_packages(bp, packages)), ", ".join(packages)
+    )
 
 
 def _commit_pending_changes(bp, commit_message: str | None) -> bool:
@@ -31,6 +104,9 @@ def _commit_pending_changes(bp, commit_message: str | None) -> bool:
 
 
 def _prepare_working_branch(bp, branch_type: str, expected_testing_branch: str = "") -> str:
+    if branch_type == "testing" and expected_testing_branch and getattr(bp, "dry_run_mode", False):
+        # A dry run did not create the branch it resolved; asking again would repeat the question.
+        return expected_testing_branch
     if branch_type == "testing":
         branch = _testing_branch_for_current(bp, expected_testing_branch)
         if not branch:
@@ -114,22 +190,44 @@ def _create_personal_branch(bp, source_branch: str, branch: str) -> bool:
     """Offer to create the missing personal branch, and switch to it.
 
     Returns True only when the branch was created, pushed, and is now checked
-    out: the testing dispatch resolves the build from origin by branch name, so
-    a branch that failed to reach the remote must not continue as if it had.
+    out, or when a dry run showed it would be: the testing dispatch resolves
+    the build from origin by branch name, so a branch that failed to reach
+    the remote must not continue as if it had.
     """
     if not source_branch:
         return False
+    if getattr(bp, "assume_yes", False):
+        if branch == "dev-unknown" and GitUtils.get_configured_personal_branch() != branch:
+            bp.logger.log(
+                "red",
+                _(
+                    "Your GitHub user name could not be found, so the personal branch has no name: "
+                    "run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+                ),
+            )
+            return False
+        on_origin = GitUtils.remote_branch_exists(branch)
+        if on_origin is None:
+            bp.logger.log("red", _("origin did not answer whether it has {0}; nothing was created.").format(branch))
+            return False
+        if on_origin:
+            bp.logger.log(
+                "red",
+                _(
+                    "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+                ).format(branch),
+            )
+            return False
     question = _(
         "Create the branch {0}?\n"
         "Testing packages publish your personal branch, which does not exist in this repository yet.\n"
         "Commands: git checkout -b {0} {1} → git push -u origin {0}"
     ).format(branch, source_branch)
-    if not bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
+    if not _confirm_publication(bp, question):
         bp.logger.log("yellow", _("Branch creation cancelled."))
         return False
     if getattr(bp, "dry_run_mode", False):
-        bp.logger.log("green", _("Dry run completed; the branch was not created."))
-        return False
+        return True
 
     from .branch_handler import create_branch_and_push
 
@@ -157,7 +255,7 @@ def _publish_testing_branch(bp, branch: str) -> bool:
     question = _(
         "Publish the testing branch before starting its package workflow?\nBranch: {0}\nCommand: git push -u origin {1}"
     ).format(branch, refspec)
-    if not bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
+    if not _confirm_publication(bp, question):
         bp.logger.log("yellow", _("Package build cancelled."))
         return False
 
@@ -249,6 +347,16 @@ def _choose_package_directories(bp):
     package" has no single answer there. None means the choice was cancelled.
     """
     packages = GitUtils.list_package_directories()
+    wanted = getattr(bp, "package_choice", None)
+    if wanted:
+        # Checked again here: committing may have switched to a branch
+        # without these directories.
+        if _unknown_packages(bp, packages):
+            bp.logger.log("red", _package_choice_error(bp, packages))
+            return None
+        # Kept even for the only package, so a branch without it never
+        # resolves to its root PKGBUILD.
+        return _named_selection(packages, wanted).selected_directories()
     if len(packages) <= 1:
         return [""]
     choices, main = package_choices(packages)
@@ -326,12 +434,14 @@ def commit_and_generate_package(build_package_instance, branch_type, commit_mess
     if not bp.is_git_repo:
         bp.logger.log("red", _("This operation is only available in Git repositories."))
         return False
-    allowed = bp.branch_types() if hasattr(bp, "branch_types") else ("testing", "stable", "priority", "extra")
+    allowed = bp.branch_types() if hasattr(bp, "branch_types") else VALID_BRANCHES
     if branch_type not in allowed:
         bp.logger.log(
             "red",
             _("{0} does not publish to the {1} repository.").format(_target_names(bp), branch_type),
         )
+        return False
+    if _refuse_before_changes(bp):
         return False
     testing_branch = ""
     if branch_type == "testing":
@@ -381,7 +491,7 @@ def commit_and_generate_package(build_package_instance, branch_type, commit_mess
     question += "\n" + _("Publish to: {0}").format(_target_names(bp))
     if package_directory:
         question += "\n" + _("Directory: {0}").format(f"{package_directory}/")
-    if not bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
+    if not _confirm_publication(bp, question):
         bp.logger.log("yellow", _("Package build cancelled."))
         return False
     success = _trigger_package_workflow(bp, package_name, branch_type, working_branch, tmate_option, package_directory)
@@ -410,7 +520,7 @@ def _generate_several_packages(bp, packages, branch_type, working_branch, tmate_
     )
     question += "\n" + _("Publish to: {0}").format(_target_names(bp))
     question += "\n" + _("Packages:") + "".join(f"\n• {directory}/" for directory in directories)
-    if not bp.menu.confirm(StructuredConfirmation(question), default_yes=False):
+    if not _confirm_publication(bp, question):
         bp.logger.log("yellow", _("Package build cancelled."))
         return False
 

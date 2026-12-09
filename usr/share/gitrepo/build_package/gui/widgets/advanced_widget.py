@@ -310,8 +310,7 @@ class AdvancedWidget(Gtk.Box):
             )
         )
 
-        dialog = Adw.MessageDialog.new(
-            self.get_root(),
+        dialog = Adw.AlertDialog.new(
             _("Confirm Commit {0}").format(method_text.title()),
             _("Are you sure you want to {0} this commit?\n\n{1}\n\nCommit: {2}\n\n{3}").format(
                 method_text, commit_title, commit_hash[:7], commands
@@ -327,7 +326,6 @@ class AdvancedWidget(Gtk.Box):
             if response == "confirm":
                 self.emit("revert-commit-requested", commit_hash, method)
                 self.refresh_commits()  # Refresh after revert
-            dialog.close()
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self.get_root())

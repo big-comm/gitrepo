@@ -144,6 +144,12 @@ class GTKMenuSystem:
         self._result = None
         self._result_event = threading.Event()
 
+    def _dialog_parent(self):
+        """The progress window while an operation runs, since it is modal and a
+        question shown in the main window behind it could not be answered."""
+        progress_dialog = getattr(getattr(self.parent_window, "operation_runner", None), "current_dialog", None)
+        return progress_dialog or self.parent_window
+
     def _wait_for_dialog(self, setup_func):
         """
         Helper to show dialog and wait for result without blocking GTK.
@@ -182,7 +188,7 @@ class GTKMenuSystem:
         body = "\n\n".join(part for part in (remainder.strip(), additional_content) if part)
 
         def setup():
-            dialog = Adw.MessageDialog.new(self.parent_window, heading, None)
+            dialog = Adw.AlertDialog.new(heading, None)
             if body:
                 details = Gtk.Label(label=body, wrap=True, selectable=True, xalign=0)
                 details.set_margin_top(12)
@@ -200,7 +206,7 @@ class GTKMenuSystem:
                 dialog.add_response("back", _("Back"))
                 dialog.set_close_response("back")
             dialog.connect("response", self._on_menu_response, options)
-            dialog.present()
+            dialog.present(self._dialog_parent())
 
         return self._wait_for_dialog(setup)
 
@@ -228,12 +234,7 @@ class GTKMenuSystem:
                 self._result = directories
                 self._result_event.set()
 
-            progress_dialog = getattr(
-                getattr(self.parent_window, "operation_runner", None),
-                "current_dialog",
-                None,
-            )
-            PackageSelectionDialog(selection, on_done).present(progress_dialog or self.parent_window)
+            PackageSelectionDialog(selection, on_done).present(self._dialog_parent())
 
         return self._wait_for_dialog(setup)
 
@@ -248,12 +249,7 @@ class GTKMenuSystem:
                 self._result_event.set()
 
             dialog.connect("response", on_response)
-            progress_dialog = getattr(
-                getattr(self.parent_window, "operation_runner", None),
-                "current_dialog",
-                None,
-            )
-            dialog.present(progress_dialog or self.parent_window)
+            dialog.present(self._dialog_parent())
 
         return self._wait_for_dialog(setup)
 
@@ -275,7 +271,7 @@ class GTKMenuSystem:
                     }
                 )
 
-            dialog = PreviewDialog(self.parent_window, ops_list, dry_run=dry_run)
+            dialog = PreviewDialog(ops_list, dry_run=dry_run)
 
             def on_accepted(_dlg):
                 self._result = True
@@ -287,6 +283,6 @@ class GTKMenuSystem:
 
             dialog.connect("preview-accepted", on_accepted)
             dialog.connect("preview-rejected", on_rejected)
-            dialog.present()
+            dialog.present(self._dialog_parent())
 
         return self._wait_for_dialog(setup)

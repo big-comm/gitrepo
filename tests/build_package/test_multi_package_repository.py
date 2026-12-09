@@ -66,6 +66,14 @@ def test_a_chosen_package_resolves_and_a_split_package_is_named_by_its_pkgbase(r
     assert GitUtils.read_package_name("linux-big-lts") == "linux-big-lts"
 
 
+def test_a_chosen_package_missing_beside_a_root_pkgbuild_is_not_the_root_package(repository):
+    """Guards: regression: a branch without the chosen directory built its root package under that name."""
+    _package(repository, "", "pkgname=other\n")
+
+    assert _pkgbuild_directory(str(repository), "linux-big") == ""
+    assert GitUtils.read_package_name("linux-big") == ""
+
+
 @pytest.mark.parametrize("chosen", ["missing", "..", "../elsewhere", "/etc", "linux-big/.."])
 def test_a_choice_outside_the_listed_packages_is_refused(repository, chosen):
     _package(repository, "linux-big", KERNEL)
@@ -127,7 +135,7 @@ def test_the_journey_asks_which_packages_to_build(repository):
     _package(repository, "linux-big", KERNEL)
     _package(repository, "linux-big-lts", KERNEL_LTS)
     menu = Menu(lambda _selection: ["linux-big-lts"])
-    bp = mock.Mock(menu=menu, logger=Logger())
+    bp = mock.Mock(menu=menu, logger=Logger(), package_choice=None)
 
     assert package_operations._choose_package_directories(bp) == ["linux-big-lts"]
     assert [choice.directory for choice in menu.selections[0].choices] == ["linux-big", "linux-big-lts"]
@@ -137,7 +145,7 @@ def test_the_journey_asks_which_packages_to_build(repository):
 def test_cancelling_the_choice_stops_the_journey(repository):
     _package(repository, "linux-big", KERNEL)
     _package(repository, "linux-big-lts", KERNEL_LTS)
-    bp = mock.Mock(menu=Menu(lambda _selection: None), logger=Logger())
+    bp = mock.Mock(menu=Menu(lambda _selection: None), logger=Logger(), package_choice=None)
 
     assert package_operations._choose_package_directories(bp) is None
 
@@ -146,4 +154,53 @@ def test_the_usual_layout_is_never_asked(repository):
     _package(repository, "", "pkgname=demo\n")
     menu = Menu(lambda _selection: pytest.fail("a single-package repository must not be asked"))
 
-    assert package_operations._choose_package_directories(mock.Mock(menu=menu, logger=Logger())) == [""]
+    bp = mock.Mock(menu=menu, logger=Logger(), package_choice=None)
+
+    assert package_operations._choose_package_directories(bp) == [""]
+
+
+def test_named_packages_are_built_without_asking(repository):
+    _package(repository, "big-video-player", "pkgname=big-video-player\n")
+    _package(repository, "big-audio-player", "pkgname=big-audio-player\n")
+    menu = Menu(lambda _selection: pytest.fail("--package must not ask"))
+    menu.confirm = lambda *_args, **_kwargs: pytest.fail("independent packages need no build order")
+    bp = mock.Mock(
+        menu=menu, logger=Logger(), package_choice=["big-video-player", "big-audio-player", "big-video-player"]
+    )
+
+    assert package_operations._choose_package_directories(bp) == ["big-audio-player", "big-video-player"]
+
+
+@pytest.mark.parametrize("answer", [True, False])
+def test_the_main_package_named_with_its_dependents_asks_first(repository, answer):
+    _package(repository, "linux-big", KERNEL)
+    _package(repository, "linux-big-lts", KERNEL_LTS)
+    menu = Menu(lambda _selection: pytest.fail("--package must not open the chooser"))
+    questions = []
+    menu.confirm = lambda question, **_kwargs: questions.append(question) or answer
+    bp = mock.Mock(menu=menu, logger=Logger(), package_choice=["linux-big-lts", "linux-big"], assume_yes=False)
+
+    assert package_operations._refuse_before_changes(bp) is not answer
+    assert len(questions) == 1
+    assert package_operations._choose_package_directories(bp) == ["linux-big", "linux-big-lts"]
+
+
+@pytest.mark.parametrize(("layout", "named"), [(["linux-big", "linux-big-lts"], "missing"), ([""], "linux-big")])
+def test_an_unknown_named_package_stops_the_journey(repository, layout, named):
+    for directory in layout:
+        _package(repository, directory, KERNEL)
+    logger = Logger()
+    menu = Menu(lambda _selection: pytest.fail("--package must not ask"))
+    bp = mock.Mock(menu=menu, logger=logger, package_choice=[named])
+
+    assert package_operations._refuse_before_changes(bp) is True
+    assert logger.messages[-1][0] == "red"
+
+
+def test_the_single_package_directory_may_be_named(repository):
+    _package(repository, "linux-big", KERNEL)
+    bp = mock.Mock(
+        menu=Menu(lambda _selection: pytest.fail("not asked")), logger=Logger(), package_choice=["linux-big"]
+    )
+
+    assert package_operations._choose_package_directories(bp) == ["linux-big"]
