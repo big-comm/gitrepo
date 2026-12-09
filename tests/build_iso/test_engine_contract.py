@@ -3,6 +3,7 @@
 # repository. What gitrepo owns is the contract: clone the right checkouts and
 # hand the engine the right environment.
 
+import subprocess
 import unittest.mock as mock
 from pathlib import Path
 
@@ -206,3 +207,66 @@ def test_community_testing_is_never_sent_for_bigcommunity(tmp_path):
     )
 
     assert _env(builder)["COMMUNITY_TESTING"] == "false"
+
+
+def test_big_defaults_reach_engine(tmp_path):
+    builder = _builder(tmp_path, distroname="biglinux", iso_profiles_repo="https://github.com/biglinux/iso-profiles")
+
+    env = _env(builder)
+    assert env["KERNEL"] == "big"
+    assert env["MESA"] == "big"
+    # An engine that predates MESA would keep Manjaro's mesa without a word.
+    script = builder._build_setup_script()
+    assert "grep -q swap_mesa /root/gitrepo-build/iso-profiles/build-iso/build-iso.sh" in script
+    assert script.index("grep -q swap_mesa") < script.index("bash /root/gitrepo-build/iso-profiles/build-iso")
+
+
+def test_manjaro_mesa_needs_no_engine_check(tmp_path):
+    builder = _builder(tmp_path, mesa="manjaro")
+
+    assert _env(builder)["MESA"] == "manjaro"
+    assert "grep -q swap_mesa" not in builder._build_setup_script()
+
+
+def _secureboot_guard(builder: ISOBuilder) -> str:
+    return next(line for line in builder._build_setup_script().splitlines() if "Secure Boot" in line)
+
+
+@pytest.mark.parametrize("kernel", ["big", "big73"])
+def test_secureboot_reaches_engine(tmp_path, kernel):
+    builder = _builder(tmp_path, kernel=kernel, secureboot=True)
+
+    assert _env(builder)["SECUREBOOT"] == "true"
+    script = builder._build_setup_script()
+    assert script.index(_secureboot_guard(builder)) < script.index("bash /root/gitrepo-build/iso-profiles/build-iso")
+
+
+@pytest.mark.parametrize(
+    "engine,supported",
+    [
+        # The option: read_inputs gives it this default.
+        ('SECUREBOOT="${SECUREBOOT:-false}"\nSECUREBOOT_LIVE=/usr/share/big-secureboot-live\n', True),
+        # The engine that installed the signed loader on every build, before the option.
+        ("SECUREBOOT_LIVE=/usr/share/big-secureboot-live\ninstall_secureboot_loader\n", False),
+    ],
+)
+def test_secureboot_guard_detects_engine(tmp_path, engine, supported):
+    # An engine without the option would build the unsigned loader, or the signed one, without a word.
+    checkout = tmp_path / "engine"
+    (checkout / "build-iso").mkdir(parents=True)
+    (checkout / "build-iso" / "build-iso.sh").write_text(engine, encoding="utf-8")
+    guard = _secureboot_guard(_builder(tmp_path, kernel="big", secureboot=True))
+    guard = guard.replace("/root/gitrepo-build/iso-profiles", str(checkout))
+
+    proc = subprocess.run(["bash", "-c", guard], check=False, capture_output=True, text=True)
+
+    assert (proc.returncode == 0) is supported, proc.stderr
+
+
+@pytest.mark.parametrize("kernel,requested", [("big", False), ("lts", True)])
+def test_secureboot_off_unless_big_kernel(tmp_path, kernel, requested):
+    # The engine refuses SECUREBOOT with any kernel but a Big one.
+    builder = _builder(tmp_path, kernel=kernel, secureboot=requested)
+
+    assert _env(builder)["SECUREBOOT"] == "false"
+    assert "Secure Boot" not in builder._build_setup_script()

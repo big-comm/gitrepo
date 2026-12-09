@@ -6,6 +6,7 @@
 #
 
 import os
+import re
 
 # Import translation function
 from gitrepo.common.translation import _
@@ -62,20 +63,51 @@ def edition_display_name(edition: str) -> str:
     return EDITION_DISPLAY_NAMES.get(edition.lower(), edition.capitalize())
 
 
-# Kernel options
-VALID_KERNELS = ["latest", "lts", "oldlts", "xanmod", "big"]
+# Kernel options, the default first
+VALID_KERNELS = ["big", "lts", "latest", "oldlts"]
 KERNEL_DISPLAY_NAMES = {
-    "lts": _("LTS (Recommended)"),
+    "big": _("Big (Recommended)"),
+    "lts": _("LTS"),
     "latest": _("Latest"),
     "oldlts": _("Old LTS"),
-    "xanmod": _("XanMod"),
-    "big": _("BigCommunity"),
 }
-# Kernels packaged only in the community repositories, by the package the
-# ISO installs. Only a BigCommunity build has those repositories.
-COMMUNITY_KERNEL_PACKAGES = {"big": "linux-big"}
-# Same default as the build engine's COMMUNITY_REPO_HOST.
-COMMUNITY_REPO_HOST = "repo.communitybig.org"
+DEFAULT_KERNEL = VALID_KERNELS[0]
+# One series of the Big kernel, named after its package: big73 is linux-big73.
+BIG_SERIES = re.compile(r"big[0-9]{2,}")
+
+
+def kernel_display_name(kernel: str, current_big: str = "") -> str:
+    """Return the name of a kernel selector, a Big series included.
+
+    current_big is the series big resolves to, when it is known.
+    """
+    if kernel == "big" and current_big:
+        return _("Big {0} (Recommended)").format(_big_series_version(current_big))
+    if kernel in KERNEL_DISPLAY_NAMES:
+        return KERNEL_DISPLAY_NAMES[kernel]
+    if BIG_SERIES.fullmatch(kernel):
+        return _("Big {0}").format(_big_series_version(kernel))
+    return kernel
+
+
+def uses_secureboot(kernel: str, requested: bool) -> bool:
+    """Whether a build boots through the signed BigLinux loader, which starts only a Big kernel."""
+    return requested and kernel.startswith("big")
+
+
+def _big_series_version(series: str) -> str:
+    # The package squashes the version: big73 is 7.3, as long as the major is one digit.
+    return f"{series[3]}.{series[4:]}"
+
+
+# Video drivers (the engine's MESA), the default first. mesa-big is in the
+# BigLinux repositories, which both distributions build with.
+VALID_MESA = ["big", "manjaro"]
+MESA_DISPLAY_NAMES = {
+    "big": _("mesa-big (Recommended)"),
+    "manjaro": _("Manjaro mesa"),
+}
+DEFAULT_MESA = VALID_MESA[0]
 
 # Log directory
 LOG_DIR_BASE = os.path.join(
@@ -117,7 +149,7 @@ ORG_DEFAULT_CONFIGS = {
         "distroname": "bigcommunity",
         "iso_profiles_repo": "https://github.com/big-comm/iso-profiles",
         "branches": {"manjaro": "stable", "community": "stable", "biglinux": "stable"},
-        "kernel": "latest",
+        "kernel": DEFAULT_KERNEL,
         "build_dir": "bigcommunity",
         "edition": "xfce",
     },
@@ -125,7 +157,7 @@ ORG_DEFAULT_CONFIGS = {
         "distroname": "biglinux",
         "iso_profiles_repo": "https://github.com/biglinux/iso-profiles",
         "branches": {"manjaro": "stable", "community": "", "biglinux": "stable"},
-        "kernel": "latest",
+        "kernel": DEFAULT_KERNEL,
         "build_dir": "biglinux",
         "edition": "kde",
     },
@@ -133,7 +165,7 @@ ORG_DEFAULT_CONFIGS = {
         "distroname": "bigcommunity",  # talesam builds BigCommunity
         "iso_profiles_repo": "https://github.com/big-comm/iso-profiles",
         "branches": {"manjaro": "stable", "community": "stable", "biglinux": "stable"},
-        "kernel": "latest",
+        "kernel": DEFAULT_KERNEL,
         "build_dir": "bigcommunity",
         "edition": "gnome",
     },
@@ -143,7 +175,7 @@ ORG_DEFAULT_CONFIGS = {
         "distroname": "biglinux",
         "iso_profiles_repo": "https://github.com/biglinux/iso-profiles",
         "branches": {"manjaro": "stable", "community": "", "biglinux": "stable"},
-        "kernel": "latest",
+        "kernel": DEFAULT_KERNEL,
         "build_dir": "biglinux",
         "edition": "kde",
     },
@@ -158,7 +190,7 @@ ORG_DEFAULT_CONFIGS = {
     #         "community": "stable",   # stable, testing, unstable (leave "" if not used)
     #         "biglinux": "stable"     # stable, testing, unstable (leave "" if not used)
     #     },
-    #     "kernel": "latest",          # latest, lts, oldlts, xanmod, big
+    #     "kernel": "big",             # big, lts, latest, oldlts
     #     "build_dir": "bigcommunity", # directory name in iso-profiles (will be validated via API)
     #     "edition": "xfce"            # xfce, kde, gnome, etc. (will be validated via API)
     # }

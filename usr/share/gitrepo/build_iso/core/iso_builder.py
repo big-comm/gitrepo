@@ -18,7 +18,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import BinaryIO, Iterator
 
-from gitrepo.build_iso.core.config import BUILD_ENGINE_REPO, CONTAINER_IMAGE
+from gitrepo.build_iso.core.config import (
+    BUILD_ENGINE_REPO,
+    CONTAINER_IMAGE,
+    DEFAULT_KERNEL,
+    DEFAULT_MESA,
+    uses_secureboot,
+)
 from gitrepo.build_iso.core.container_manager import ISO_BUILDER_LABEL
 from gitrepo.common.translation import _
 from gitrepo.common import child_process as subprocess
@@ -143,10 +149,13 @@ class ISOBuilder:
         self.distroname = config.get("distroname", "bigcommunity")
         self.edition = config.get("edition", "gnome")
         self.branches = config.get("branches", {})
-        self.kernel = config.get("kernel", "lts")
+        self.kernel = config.get("kernel", DEFAULT_KERNEL)
+        self.mesa = config.get("mesa", DEFAULT_MESA)
         # [community-testing] above the BigLinux repositories; the engine only
         # accepts it for biglinux, so it is never sent for anything else.
         self.community_testing = bool(config.get("community_testing")) and self.distroname == "biglinux"
+        # The engine refuses SECUREBOOT with any kernel but a Big one.
+        self.secureboot = uses_secureboot(self.kernel, bool(config.get("secureboot")))
         self.iso_profiles_repo = config.get("iso_profiles_repo", "")
         self.iso_profiles_source = config.get("iso_profiles_source", "remote")
         self.iso_profiles_local_path = config.get("iso_profiles_local_path", "")
@@ -617,6 +626,18 @@ echo "GITREPO-MANIFEST iso-profiles $(git -C {_CONTAINER_ENGINE} rev-parse HEAD)
 grep -q COMMUNITY_TESTING {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support community-testing yet." >&2; exit 1; }}
 """)
 
+        if self.mesa != "manjaro":
+            # An engine older than MESA ignores it and keeps Manjaro's mesa.
+            parts.append(f"""
+grep -q swap_mesa {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support the {self.mesa} video driver yet." >&2; exit 1; }}
+""")
+
+        if self.secureboot:
+            # An engine older than SECUREBOOT ignores it and builds an unsigned loader.
+            parts.append(f"""
+grep -qF 'SECUREBOOT:-false' {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support Secure Boot yet." >&2; exit 1; }}
+""")
+
         if self._uses_local_profiles():
             # The engine edits the profiles in place, so it gets a copy of the
             # read-only mount.
@@ -655,6 +676,8 @@ test "$(find {_CONTAINER_OUTPUT} -maxdepth 1 -type f -name '*.iso' | wc -l)" -eq
             "-e",
             f"KERNEL={self.kernel}",
             "-e",
+            f"MESA={self.mesa}",
+            "-e",
             f"MANJARO_BRANCH={self.branches.get('manjaro') or 'stable'}",
             "-e",
             f"BIGLINUX_BRANCH={self.branches.get('biglinux') or 'stable'}",
@@ -662,6 +685,8 @@ test "$(find {_CONTAINER_OUTPUT} -maxdepth 1 -type f -name '*.iso' | wc -l)" -eq
             f"BIGCOMMUNITY_BRANCH={self.branches.get('community') or 'stable'}",
             "-e",
             f"COMMUNITY_TESTING={'true' if self.community_testing else 'false'}",
+            "-e",
+            f"SECUREBOOT={'true' if self.secureboot else 'false'}",
             "-e",
             f"RELEASE_TAG={self.release_tag}",
             "-e",

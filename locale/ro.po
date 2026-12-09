@@ -8595,6 +8595,147 @@ msgstr "GitHub a refuzat push-ul: {0} și origin/{0} au commit-uri diferite ({1}
 #, python-brace-format
 msgid "Use Download updates to merge origin/{0} into {0}, then build the package again."
 msgstr "Folosiți „Descărcați actualizări” pentru a îmbina origin/{0} în {0}, apoi construiți din nou pachetul."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 462
+#: usr/share/gitrepo/build_package/core/branch_handler.py:462
+#, python-brace-format
+msgid "The branch {0} does not exist on GitHub or on this computer."
+msgstr "Ramura {0} nu există nici pe GitHub, nici pe acest calculator."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 466
+#: usr/share/gitrepo/build_package/core/branch_handler.py:466
+#, python-brace-format
+msgid "Create {0} in Organize Branches with Publish to origin now turned on, then open the pull request again."
+msgstr "Creează {0} în „Organizați ramuri” cu „Publică pe origin acum” activat, apoi deschide din nou Pull Request-ul."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 480
+#: usr/share/gitrepo/build_package/core/branch_handler.py:480
+#, python-brace-format
+msgid "{0} exists only on this computer ({1}): GitHub has no {0} for the pull request."
+msgstr "{0} există doar pe acest calculator ({1}): GitHub nu are {0} pentru Pull Request."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 484
+#: usr/share/gitrepo/build_package/core/branch_handler.py:484
+#, python-brace-format
+msgid "Publish the local {0} to GitHub and continue with the pull request?"
+msgstr "Publici ramura {0} locală pe GitHub și continui cu Pull Request-ul?"
+# File: usr/share/gitrepo/build_package/gui/branch_actions.py, line: 479
+#: usr/share/gitrepo/build_package/gui/branch_actions.py:479
+#, python-brace-format
+msgid "'{0}' already exists on this computer but not on GitHub. Opening a pull request to it offers to publish it."
+msgstr "„{0}” există deja pe acest calculator, dar nu și pe GitHub. Deschiderea unui Pull Request către ea oferă publicarea ei."
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 81
+#: usr/share/gitrepo/build_package/core/commit_operations.py:81
+#, python-brace-format
+msgid "You are on {0}. Where should these changes go?"
+msgstr "Sunteți pe {0}. Unde trebuie să ajungă aceste modificări?"
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 83
+#: usr/share/gitrepo/build_package/core/commit_operations.py:83
+#, python-brace-format
+msgid "To {0}, then open a pull request to {1} (recommended)"
+msgstr "Pe {0}, apoi deschide un Pull Request către {1} (recomandat)"
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 84
+#: usr/share/gitrepo/build_package/core/commit_operations.py:84
+#, python-brace-format
+msgid "Straight to {0}"
+msgstr "Direct pe {0}"
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:44
+#, python-brace-format
+msgid ""
+"Bump the version for this package?\n"
+"Version: {0} → {1} ({2}) in {3}\n"
+"Commits since the last version change: {4}\n"
+"Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:57
+#, python-brace-format
+msgid "Version kept at {0}."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:60
+#, python-brace-format
+msgid "Dry run: the version would change to {0}."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:72
+#, python-brace-format
+msgid "The version bump could not be committed: {0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_iso/config.py:68
+msgid "Big (Recommended)"
+msgstr "Big (recomandat)"
+
+#: usr/share/gitrepo/build_iso/config.py:69
+msgid "LTS"
+msgstr "LTS"
+
+#: usr/share/gitrepo/build_iso/config.py:80
+msgid "mesa-big (Recommended)"
+msgstr "mesa-big (recomandat)"
+
+#: usr/share/gitrepo/build_iso/config.py:81
+msgid "Manjaro mesa"
+msgstr "mesa din Manjaro"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:374
+msgid "Choose the video driver:"
+msgstr "Alegeți driverul video:"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:135
+msgid "Set the video driver (local builds)"
+msgstr "Setează driverul video (compilări locale)"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:456
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:236
+msgid "Video Driver"
+msgstr "Driver video"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:504
+msgid "The Big kernel is only available for local builds. Choose another kernel with --kernel."
+msgstr "Nucleul Big este disponibil doar pentru compilări locale. Alegeți alt nucleu cu --kernel."
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:212
+msgid "Kernel, video driver, package channels, and where profiles come from"
+msgstr "Nucleu, driver video, canale de pachete și de unde vin profilurile"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:218
+msgid "Big is the BigLinux kernel, tuned for desktop responsiveness"
+msgstr "Big este nucleul BigLinux, optimizat pentru reactivitatea desktopului"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:237
+msgid "OpenGL and Vulkan drivers for AMD, Intel and open NVIDIA"
+msgstr "Drivere OpenGL și Vulkan pentru AMD, Intel și NVIDIA open"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:224
+msgid "Big is the BigLinux kernel, from the BigLinux repositories, with a scheduler tuned for desktop responsiveness; it is the default for BigLinux and BigCommunity. LTS receives long-term fixes. Latest supports very recent hardware but changes faster, and Old LTS helps on older machines."
+msgstr "Big este nucleul BigLinux, din depozitele BigLinux, cu un planificator optimizat pentru reactivitatea desktopului; este implicit pentru BigLinux și BigCommunity. LTS primește corecții pe termen lung. Latest acceptă hardware foarte recent, dar se schimbă mai repede, iar Old LTS ajută pe mașini mai vechi."
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:242
+msgid "Which video driver to choose"
+msgstr "Ce driver video să alegeți"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:243
+msgid "mesa-big is the BigLinux build of Mesa, from the BigLinux repositories: each new Mesa release, as it comes out. Manjaro mesa is the one Manjaro ships, which follows Arch through its testing and stable branches."
+msgstr "mesa-big este compilarea Mesa făcută de BigLinux, din depozitele BigLinux: fiecare versiune nouă de Mesa, imediat ce apare. mesa din Manjaro este cea livrată de Manjaro, care urmează Arch prin ramurile testing și stable."
+
+#: usr/share/gitrepo/build_iso/config.py:85
+msgid "Big {0} (Recommended)"
+msgstr "Big {0} (recomandat)"
+
+#: usr/share/gitrepo/build_iso/config.py:89
+msgid "Big {0}"
+msgstr "Big {0}"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:53
+msgid "invalid kernel: {0} (choose from {1}, or a Big series such as big73)"
+msgstr "kernel nevalid: {0} (alegeți dintre {1} sau o serie Big, precum big73)"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:381
+msgid "Could not list the Big kernel series: {0}"
+msgstr "Nu s-au putut lista seriile kernelului Big: {0}"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
+msgid "Could not list the Big kernel series; Big follows the current one"
+msgstr "Nu s-au putut lista seriile kernelului Big; Big urmează seria curentă"
 # File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
 #: usr/share/gitrepo/build_package/core/build_package.py:656
 msgid "With --build testing: publish the branch and start the workflow without asking"

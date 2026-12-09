@@ -8565,6 +8565,147 @@ msgstr "GitHub odmietol push: {0} a origin/{0} majú rôzne commity ({1} len tu,
 #, python-brace-format
 msgid "Use Download updates to merge origin/{0} into {0}, then build the package again."
 msgstr "Použite „Stiahnuť aktualizácie“ na zlúčenie origin/{0} do {0}, a potom balík zostavte znova."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 462
+#: usr/share/gitrepo/build_package/core/branch_handler.py:462
+#, python-brace-format
+msgid "The branch {0} does not exist on GitHub or on this computer."
+msgstr "Vetva {0} neexistuje na GitHub ani na tomto počítači."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 466
+#: usr/share/gitrepo/build_package/core/branch_handler.py:466
+#, python-brace-format
+msgid "Create {0} in Organize Branches with Publish to origin now turned on, then open the pull request again."
+msgstr "Vytvorte {0} v „Zorganizovať vetvy“ so zapnutým „Publikovať na origin teraz“ a potom znova otvorte Pull Request."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 480
+#: usr/share/gitrepo/build_package/core/branch_handler.py:480
+#, python-brace-format
+msgid "{0} exists only on this computer ({1}): GitHub has no {0} for the pull request."
+msgstr "{0} existuje iba na tomto počítači ({1}): GitHub nemá {0} pre Pull Request."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 484
+#: usr/share/gitrepo/build_package/core/branch_handler.py:484
+#, python-brace-format
+msgid "Publish the local {0} to GitHub and continue with the pull request?"
+msgstr "Publikovať lokálnu {0} na GitHub a pokračovať s Pull Requestom?"
+# File: usr/share/gitrepo/build_package/gui/branch_actions.py, line: 479
+#: usr/share/gitrepo/build_package/gui/branch_actions.py:479
+#, python-brace-format
+msgid "'{0}' already exists on this computer but not on GitHub. Opening a pull request to it offers to publish it."
+msgstr "„{0}“ už na tomto počítači existuje, ale na GitHub nie. Otvorenie Pull Requestu do nej ponúkne jej publikovanie."
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 81
+#: usr/share/gitrepo/build_package/core/commit_operations.py:81
+#, python-brace-format
+msgid "You are on {0}. Where should these changes go?"
+msgstr "Ste na vetve {0}. Kam majú tieto zmeny ísť?"
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 83
+#: usr/share/gitrepo/build_package/core/commit_operations.py:83
+#, python-brace-format
+msgid "To {0}, then open a pull request to {1} (recommended)"
+msgstr "Do {0}, potom otvoriť Pull Request do {1} (odporúčané)"
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 84
+#: usr/share/gitrepo/build_package/core/commit_operations.py:84
+#, python-brace-format
+msgid "Straight to {0}"
+msgstr "Priamo do {0}"
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:44
+#, python-brace-format
+msgid ""
+"Bump the version for this package?\n"
+"Version: {0} → {1} ({2}) in {3}\n"
+"Commits since the last version change: {4}\n"
+"Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:57
+#, python-brace-format
+msgid "Version kept at {0}."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:60
+#, python-brace-format
+msgid "Dry run: the version would change to {0}."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:72
+#, python-brace-format
+msgid "The version bump could not be committed: {0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_iso/config.py:68
+msgid "Big (Recommended)"
+msgstr "Big (odporúča sa)"
+
+#: usr/share/gitrepo/build_iso/config.py:69
+msgid "LTS"
+msgstr "LTS"
+
+#: usr/share/gitrepo/build_iso/config.py:80
+msgid "mesa-big (Recommended)"
+msgstr "mesa-big (odporúča sa)"
+
+#: usr/share/gitrepo/build_iso/config.py:81
+msgid "Manjaro mesa"
+msgstr "mesa z distribúcie Manjaro"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:374
+msgid "Choose the video driver:"
+msgstr "Vyberte grafický ovládač:"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:135
+msgid "Set the video driver (local builds)"
+msgstr "Nastaví grafický ovládač (lokálne zostavenia)"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:456
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:236
+msgid "Video Driver"
+msgstr "Grafický ovládač"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:504
+msgid "The Big kernel is only available for local builds. Choose another kernel with --kernel."
+msgstr "Jadro Big je dostupné iba pre lokálne zostavenia. Iné jadro vyberte pomocou --kernel."
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:212
+msgid "Kernel, video driver, package channels, and where profiles come from"
+msgstr "Jadro, grafický ovládač, kanály balíkov a odkiaľ pochádzajú profily"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:218
+msgid "Big is the BigLinux kernel, tuned for desktop responsiveness"
+msgstr "Big je jadro BigLinuxu vyladené pre svižnosť pracovnej plochy"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:237
+msgid "OpenGL and Vulkan drivers for AMD, Intel and open NVIDIA"
+msgstr "Ovládače OpenGL a Vulkan pre AMD, Intel a otvorené NVIDIA"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:224
+msgid "Big is the BigLinux kernel, from the BigLinux repositories, with a scheduler tuned for desktop responsiveness; it is the default for BigLinux and BigCommunity. LTS receives long-term fixes. Latest supports very recent hardware but changes faster, and Old LTS helps on older machines."
+msgstr "Big je jadro BigLinuxu z repozitárov BigLinuxu s plánovačom vyladeným pre svižnosť pracovnej plochy; je predvolené pre BigLinux a BigCommunity. LTS dostáva dlhodobé opravy. Latest podporuje veľmi nový hardvér, ale mení sa rýchlejšie, a Old LTS pomáha na starších počítačoch."
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:242
+msgid "Which video driver to choose"
+msgstr "Aký grafický ovládač zvoliť"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:243
+msgid "mesa-big is the BigLinux build of Mesa, from the BigLinux repositories: each new Mesa release, as it comes out. Manjaro mesa is the one Manjaro ships, which follows Arch through its testing and stable branches."
+msgstr "mesa-big je zostavenie Mesy od BigLinuxu z repozitárov BigLinuxu: každé nové vydanie Mesy hneď, ako vyjde. mesa z distribúcie Manjaro je tá, ktorú Manjaro dodáva a ktorá sleduje Arch cez vetvy testing a stable."
+
+#: usr/share/gitrepo/build_iso/config.py:85
+msgid "Big {0} (Recommended)"
+msgstr "Big {0} (odporúča sa)"
+
+#: usr/share/gitrepo/build_iso/config.py:89
+msgid "Big {0}"
+msgstr "Big {0}"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:53
+msgid "invalid kernel: {0} (choose from {1}, or a Big series such as big73)"
+msgstr "neplatné jadro: {0} (vyberte z {1} alebo sériu Big, napríklad big73)"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:381
+msgid "Could not list the Big kernel series: {0}"
+msgstr "Nepodarilo sa zistiť série jadra Big: {0}"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
+msgid "Could not list the Big kernel series; Big follows the current one"
+msgstr "Nepodarilo sa zistiť série jadra Big; Big použije aktuálnu sériu"
 # File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
 #: usr/share/gitrepo/build_package/core/build_package.py:656
 msgid "With --build testing: publish the branch and start the workflow without asking"

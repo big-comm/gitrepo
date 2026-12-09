@@ -8516,6 +8516,147 @@ msgstr "GitHub가 푸시를 거부했습니다: {0}와(과) origin/{0}의 커밋
 #, python-brace-format
 msgid "Use Download updates to merge origin/{0} into {0}, then build the package again."
 msgstr "「업데이트 다운로드」을(를) 사용해 origin/{0}을(를) {0}에 병합한 다음, 패키지를 다시 빌드하세요."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 462
+#: usr/share/gitrepo/build_package/core/branch_handler.py:462
+#, python-brace-format
+msgid "The branch {0} does not exist on GitHub or on this computer."
+msgstr "{0} 브랜치는 GitHub에도 이 컴퓨터에도 없습니다."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 466
+#: usr/share/gitrepo/build_package/core/branch_handler.py:466
+#, python-brace-format
+msgid "Create {0} in Organize Branches with Publish to origin now turned on, then open the pull request again."
+msgstr "“브랜치 정리”에서 “지금 origin에 게시”를 켠 상태로 {0}을(를) 만든 다음 Pull Request를 다시 여세요."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 480
+#: usr/share/gitrepo/build_package/core/branch_handler.py:480
+#, python-brace-format
+msgid "{0} exists only on this computer ({1}): GitHub has no {0} for the pull request."
+msgstr "{0}은(는) 이 컴퓨터({1})에만 있습니다. GitHub에는 Pull Request용 {0}이(가) 없습니다."
+# File: usr/share/gitrepo/build_package/core/branch_handler.py, line: 484
+#: usr/share/gitrepo/build_package/core/branch_handler.py:484
+#, python-brace-format
+msgid "Publish the local {0} to GitHub and continue with the pull request?"
+msgstr "로컬 {0}을(를) GitHub에 게시하고 Pull Request를 계속하시겠습니까?"
+# File: usr/share/gitrepo/build_package/gui/branch_actions.py, line: 479
+#: usr/share/gitrepo/build_package/gui/branch_actions.py:479
+#, python-brace-format
+msgid "'{0}' already exists on this computer but not on GitHub. Opening a pull request to it offers to publish it."
+msgstr "'{0}'은(는) 이 컴퓨터에는 이미 있지만 GitHub에는 없습니다. 이 브랜치로 Pull Request를 열면 게시할지 묻습니다."
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 81
+#: usr/share/gitrepo/build_package/core/commit_operations.py:81
+#, python-brace-format
+msgid "You are on {0}. Where should these changes go?"
+msgstr "현재 {0}에 있습니다. 이 변경 사항을 어디에 반영할까요?"
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 83
+#: usr/share/gitrepo/build_package/core/commit_operations.py:83
+#, python-brace-format
+msgid "To {0}, then open a pull request to {1} (recommended)"
+msgstr "{0}에 반영한 후 {1}(으)로 Pull Request 열기 (권장)"
+# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 84
+#: usr/share/gitrepo/build_package/core/commit_operations.py:84
+#, python-brace-format
+msgid "Straight to {0}"
+msgstr "{0}에 바로 반영"
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:44
+#, python-brace-format
+msgid ""
+"Bump the version for this package?\n"
+"Version: {0} → {1} ({2}) in {3}\n"
+"Commits since the last version change: {4}\n"
+"Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:57
+#, python-brace-format
+msgid "Version kept at {0}."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:60
+#, python-brace-format
+msgid "Dry run: the version would change to {0}."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:72
+#, python-brace-format
+msgid "The version bump could not be committed: {0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_iso/config.py:68
+msgid "Big (Recommended)"
+msgstr "Big (권장)"
+
+#: usr/share/gitrepo/build_iso/config.py:69
+msgid "LTS"
+msgstr "LTS"
+
+#: usr/share/gitrepo/build_iso/config.py:80
+msgid "mesa-big (Recommended)"
+msgstr "mesa-big (권장)"
+
+#: usr/share/gitrepo/build_iso/config.py:81
+msgid "Manjaro mesa"
+msgstr "Manjaro의 mesa"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:374
+msgid "Choose the video driver:"
+msgstr "비디오 드라이버를 선택하세요:"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:135
+msgid "Set the video driver (local builds)"
+msgstr "비디오 드라이버를 설정합니다 (로컬 빌드)"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:456
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:236
+msgid "Video Driver"
+msgstr "비디오 드라이버"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:504
+msgid "The Big kernel is only available for local builds. Choose another kernel with --kernel."
+msgstr "Big 커널은 로컬 빌드에서만 사용할 수 있습니다. 다른 커널은 --kernel로 선택하세요."
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:212
+msgid "Kernel, video driver, package channels, and where profiles come from"
+msgstr "커널, 비디오 드라이버, 패키지 채널, 프로필 출처"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:218
+msgid "Big is the BigLinux kernel, tuned for desktop responsiveness"
+msgstr "Big은 데스크톱 반응성에 맞게 조정된 BigLinux 커널입니다"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:237
+msgid "OpenGL and Vulkan drivers for AMD, Intel and open NVIDIA"
+msgstr "AMD, Intel, 오픈 NVIDIA용 OpenGL 및 Vulkan 드라이버"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:224
+msgid "Big is the BigLinux kernel, from the BigLinux repositories, with a scheduler tuned for desktop responsiveness; it is the default for BigLinux and BigCommunity. LTS receives long-term fixes. Latest supports very recent hardware but changes faster, and Old LTS helps on older machines."
+msgstr "Big은 BigLinux 저장소에서 제공하는 BigLinux 커널로, 데스크톱 반응성에 맞게 조정된 스케줄러를 사용하며 BigLinux와 BigCommunity의 기본값입니다. LTS는 장기 수정을 받습니다. Latest는 아주 최신 하드웨어를 지원하지만 변경이 더 빠르고, Old LTS는 오래된 컴퓨터에 도움이 됩니다."
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:242
+msgid "Which video driver to choose"
+msgstr "어떤 비디오 드라이버를 선택할까요"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:243
+msgid "mesa-big is the BigLinux build of Mesa, from the BigLinux repositories: each new Mesa release, as it comes out. Manjaro mesa is the one Manjaro ships, which follows Arch through its testing and stable branches."
+msgstr "mesa-big은 BigLinux 저장소에서 제공하는 BigLinux 빌드의 Mesa로, 새 Mesa 릴리스가 나오는 즉시 반영됩니다. Manjaro의 mesa는 Manjaro가 배포하는 것으로, testing 및 stable 브랜치를 통해 Arch를 따라갑니다."
+
+#: usr/share/gitrepo/build_iso/config.py:85
+msgid "Big {0} (Recommended)"
+msgstr "Big {0} (권장)"
+
+#: usr/share/gitrepo/build_iso/config.py:89
+msgid "Big {0}"
+msgstr "Big {0}"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:53
+msgid "invalid kernel: {0} (choose from {1}, or a Big series such as big73)"
+msgstr "잘못된 커널: {0} ({1} 중에서 또는 big73 같은 Big 시리즈를 선택하세요)"
+
+#: usr/share/gitrepo/build_iso/build_iso.py:381
+msgid "Could not list the Big kernel series: {0}"
+msgstr "Big 커널 시리즈 목록을 가져올 수 없습니다: {0}"
+
+#: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
+msgid "Could not list the Big kernel series; Big follows the current one"
+msgstr "Big 커널 시리즈 목록을 가져올 수 없습니다. Big은 현재 시리즈를 따릅니다"
 # File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
 #: usr/share/gitrepo/build_package/core/build_package.py:656
 msgid "With --build testing: publish the branch and start the workflow without asking"

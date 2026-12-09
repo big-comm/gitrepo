@@ -5,6 +5,7 @@ import argparse
 import os
 import shutil
 import sys
+import tarfile
 from datetime import datetime
 
 import requests
@@ -16,26 +17,43 @@ from gitrepo.build_iso.config import (
     APP_NAME,
     APP_VERSION,
     BUILD_MODE_LOCAL,
+    BIG_SERIES,
     BUILD_MODE_REMOTE,
-    COMMUNITY_KERNEL_PACKAGES,
     DEFAULT_ISO_PROFILES,
+    DEFAULT_KERNEL,
+    DEFAULT_MESA,
     DEFAULT_ORGANIZATION,
     DISTRO_DISPLAY_NAMES,
     ISO_PROFILES,
     LOG_DIR_BASE,
+    MESA_DISPLAY_NAMES,
     ORG_DEFAULT_CONFIGS,
     VALID_BRANCHES,
     VALID_DISTROS,
     VALID_KERNELS,
+    VALID_MESA,
     VALID_ORGANIZATIONS,
+    kernel_display_name,
+    uses_secureboot,
 )
-from gitrepo.build_iso.core.community_packages import available_kernels, kernel_notice
+from gitrepo.build_iso.core.big_kernels import local_kernel_choices, read_big_kernels
 from gitrepo.build_iso.git_utils import GitUtils
 from gitrepo.build_iso.github_api import GitHubAPI
 from gitrepo.build_iso.menu_system import MenuSystem
 from gitrepo.common.rich_logger import RichLogger
 from rich.console import Console
 from gitrepo.common.translation import _
+
+
+def _kernel_selector(value: str) -> str:
+    """Accept a kernel of VALID_KERNELS or a Big series (big73) for --kernel."""
+    if value in VALID_KERNELS or BIG_SERIES.fullmatch(value):
+        return value
+    raise argparse.ArgumentTypeError(
+        _("invalid kernel: {0} (choose from {1}, or a Big series such as big73)").format(
+            value, ", ".join(VALID_KERNELS)
+        )
+    )
 
 
 class BuildISO:
@@ -52,13 +70,17 @@ class BuildISO:
         # Initial default values
         self.distroname = self.args.distroname or "big-comm"
         self.edition = self.args.edition or "xfce"
-        self.kernel = self.args.kernel or "lts"
+        self.kernel = self.args.kernel or DEFAULT_KERNEL
+        # Local builds only; the remote workflows do not take it.
+        self.mesa = self.args.mesa or DEFAULT_MESA
         self.iso_profiles_repo = ""
         self.build_dir = ""
         self.branches = {"manjaro": "stable", "community": "stable", "biglinux": "stable"}
         self.tmate = self.args.tmate
         # BigLinux local builds only; the remote workflows do not take it.
         self.community_testing = self.args.community_testing
+        # Local builds with a Big kernel only, like the kernel itself.
+        self.secureboot = self.args.secureboot
 
         # Local build attributes
         self.build_mode = None  # 'local' or 'remote'
@@ -125,7 +147,9 @@ class BuildISO:
 
         parser.add_argument("-e", "--edition", help=_("Set the edition (desktop environment)"))
 
-        parser.add_argument("-k", "--kernel", help=_("Set the kernel type"), choices=VALID_KERNELS)
+        parser.add_argument("-k", "--kernel", help=_("Set the kernel type"), type=_kernel_selector)
+
+        parser.add_argument("--mesa", help=_("Set the video driver (local builds)"), choices=VALID_MESA)
 
         parser.add_argument(
             "-a", "--auto", "--automatic", action="store_true", help=_("Automatic mode using default values")
@@ -145,6 +169,12 @@ class BuildISO:
             "--community-testing",
             action="store_true",
             help=_("Add community-testing above the BigLinux repositories (BigLinux local builds)"),
+        )
+
+        parser.add_argument(
+            "--secureboot",
+            action="store_true",
+            help=_("Boot the image through the signed BigLinux loader (local builds with a Big kernel)"),
         )
 
         args = parser.parse_args()
@@ -351,8 +381,19 @@ class BuildISO:
 
     def get_kernel(self) -> bool:
         """Select the kernel version"""
-        kernels = available_kernels(VALID_KERNELS, self.distroname)
-        result = self.menu.show_menu(_("Choose the {0} version:").format("[yellow]KERNEL[/]"), kernels + [_("Back")])
+        current_big = ""
+        if self.build_mode == BUILD_MODE_LOCAL:
+            try:
+                current_big, big_series = read_big_kernels(self.branches.get("biglinux", "stable"))
+            except (OSError, tarfile.TarError) as error:
+                self.logger.log("yellow", _("Could not list the Big kernel series: {0}").format(error))
+                big_series = ()
+            kernels = local_kernel_choices(current_big, big_series)
+        else:
+            # The remote workflow's own build script has no Big kernel yet.
+            kernels = [kernel for kernel in VALID_KERNELS if kernel != "big"]
+        names = [kernel_display_name(kernel, current_big) for kernel in kernels]
+        result = self.menu.show_menu(_("Choose the {0} version:").format("[yellow]KERNEL[/]"), names + [_("Back")])
 
         if result is None or result[0] == len(kernels):
             return False
@@ -360,20 +401,30 @@ class BuildISO:
         self.kernel = kernels[result[0]]
         return True
 
-    def _kernel_is_buildable(self) -> bool:
-        """Warn when the kernel is not published in the chosen community channel.
+    def get_mesa(self) -> bool:
+        """Select the video driver of a local build"""
+        names = [MESA_DISPLAY_NAMES[mesa] for mesa in VALID_MESA]
+        result = self.menu.show_menu(_("Choose the video driver:"), names + [_("Back")])
 
-        Only informs: the channel may be about to receive it. A kernel the
-        distribution cannot install at all stops here instead of an hour into
-        the build.
-        """
-        notice = kernel_notice(self.kernel, self.distroname, self.branches.get("community") or "stable")
-        if not notice:
-            return True
-        if self.kernel in COMMUNITY_KERNEL_PACKAGES and self.distroname != "bigcommunity":
-            self.logger.log("red", notice)
+        if result is None or result[0] == len(VALID_MESA):
             return False
-        self.logger.log("yellow", notice)
+
+        self.mesa = VALID_MESA[result[0]]
+        return True
+
+    def get_secureboot(self) -> bool:
+        """Ask whether an image with a Big kernel boots through the signed loader"""
+        if not uses_secureboot(self.kernel, True):
+            return True
+        result = self.menu.show_menu(
+            _("Boot the image through the signed {0} loader?").format("[yellow]Big Secure Boot[/]"),
+            [_("No"), _("Yes"), _("Back")],
+        )
+
+        if result is None or result[0] == 2:
+            return False
+
+        self.secureboot = result[0] == 1
         return True
 
     def get_debug(self) -> bool:
@@ -434,9 +485,6 @@ class BuildISO:
         """Display summary and execute local build"""
         from datetime import datetime
 
-        if not self._kernel_is_buildable():
-            return False
-
         from gitrepo.build_iso.local_builder import LocalBuilder
 
         tag = datetime.now().strftime("%Y-%m-%d_%H-%M")
@@ -452,7 +500,9 @@ class BuildISO:
             (_("Community Branch"), self.branches.get("community", "")),
             (_("BigLinux Branch"), self.branches.get("biglinux", "")),
             (_("Community Testing"), _("Yes") if self._uses_community_testing() else _("No")),
-            (_("Kernel"), self.kernel),
+            (_("Kernel"), kernel_display_name(self.kernel)),
+            (_("Video Driver"), MESA_DISPLAY_NAMES[self.mesa]),
+            (_("Big Secure Boot"), _("Yes") if self._uses_secureboot() else _("No")),
             (_("Output Directory"), self.output_dir),
             (_("Release Tag"), tag),
         ]
@@ -472,6 +522,7 @@ class BuildISO:
                 "biglinux_branch": self.branches.get("biglinux", "stable"),
                 "bigcommunity_branch": self.branches.get("community", "stable"),
                 "kernel": self.kernel,
+                "mesa": self.mesa,
                 "output_dir": self.output_dir,
             }
             self.local_config.save_config(config_dict)
@@ -483,6 +534,8 @@ class BuildISO:
             "branches": self.branches,
             "community_testing": self._uses_community_testing(),
             "kernel": self.kernel,
+            "mesa": self.mesa,
+            "secureboot": self._uses_secureboot(),
             "iso_profiles_repo": self.iso_profiles_repo,
             "build_dir": self.build_dir,
             "output_dir": self.output_dir,
@@ -494,9 +547,15 @@ class BuildISO:
     def _uses_community_testing(self) -> bool:
         return bool(self.community_testing) and self.distroname == "biglinux"
 
+    def _uses_secureboot(self) -> bool:
+        return uses_secureboot(self.kernel, bool(self.secureboot))
+
     def resume_and_build(self) -> bool:
         """Display build summary and trigger workflow if confirmed"""
-        if not self._kernel_is_buildable():
+        if self.kernel.startswith("big"):
+            self.logger.log(
+                "red", _("The Big kernel is only available for local builds. Choose another kernel with --kernel.")
+            )
             return False
         if self._uses_community_testing():
             self.logger.log("red", _("Community testing is only available for local builds."))
@@ -518,7 +577,7 @@ class BuildISO:
             (_("Manjaro Branch"), self.branches.get("manjaro", "")),
             (_("Community Branch"), self.branches.get("community", "")),
             (_("BigLinux Branch"), self.branches.get("biglinux", "")),
-            (_("Kernel"), self.kernel),
+            (_("Kernel"), kernel_display_name(self.kernel)),
             (_("Release Tag"), tag),
             (_("TMATE Debug"), _("Yes") if self.tmate else _("No")),
         ]
@@ -635,7 +694,12 @@ class BuildISO:
 
     def _complete_selected_build(self) -> bool:
         if self.build_mode == BUILD_MODE_LOCAL:
-            return self.get_output_directory() and self.resume_and_build_local()
+            return (
+                self.get_mesa()
+                and self.get_secureboot()
+                and self.get_output_directory()
+                and self.resume_and_build_local()
+            )
         return self.get_debug() and self.resume_and_build()
 
     def run(self):
