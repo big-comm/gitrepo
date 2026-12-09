@@ -22,6 +22,11 @@ def _bumper(tmp_path):
     )
 
 
+def _plan(context, level):
+    entry = version_bumper._writable_version_entry(context)
+    return version_bumper._bump_entry(entry, level) if entry else None
+
+
 def _repository(tmp_path, pkgname="jellyfix"):
     (tmp_path / "PKGBUILD").write_text(f"pkgname={pkgname}\n", encoding="utf-8")
     return tmp_path
@@ -33,7 +38,7 @@ def test_a_lone_app_version_needs_no_ownership_marker(tmp_path):
     source = repository / "config.py"
     source.write_text('APP_VERSION = "2.9.2"\n', encoding="utf-8")
 
-    plan = version_bumper.plan_version_bump(_bumper(repository), "fix: correct a thing")
+    plan = _plan(_bumper(repository), "patch")
 
     assert plan is not None
     assert plan.current_version == "2.9.2"
@@ -47,7 +52,7 @@ def test_a_lone_app_version_is_bumped_even_when_named_after_another_project(tmp_
     source = repository / "config.py"
     source.write_text('APP_NAME = "Something Else"\nAPP_VERSION = "1.0.0"\n', encoding="utf-8")
 
-    plan = version_bumper.plan_version_bump(_bumper(repository), "feat: add a thing")
+    plan = _plan(_bumper(repository), "minor")
 
     assert plan is not None
     assert plan.new_version == "1.1.0"
@@ -65,7 +70,7 @@ def test_a_vendored_version_is_never_bumped_in_place_of_the_owned_one(tmp_path):
     before = untouched.read_bytes()
 
     context = _bumper(repository)
-    plan = version_bumper.plan_version_bump(context, "fix: correct a thing")
+    plan = _plan(context, "patch")
 
     assert plan is not None
     assert plan.relative_path == "config.py"
@@ -84,7 +89,7 @@ def test_two_unmarked_versions_are_left_alone_and_both_are_named(tmp_path):
     untouched = (first.read_bytes(), second.read_bytes())
 
     context = _bumper(repository)
-    plan = version_bumper.plan_version_bump(context, "fix: correct a thing")
+    plan = _plan(context, "patch")
 
     assert plan is None
     assert (first.read_bytes(), second.read_bytes()) == untouched
@@ -99,5 +104,5 @@ def test_an_empty_repository_still_reports_the_missing_constant(tmp_path):
 
     context = _bumper(repository)
 
-    assert version_bumper.plan_version_bump(context, "fix: correct a thing") is None
+    assert _plan(context, "patch") is None
     assert any("APP_VERSION" in message for _style, message in context.logger.messages)

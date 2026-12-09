@@ -2941,11 +2941,6 @@ msgstr "Versão do pacote e valores padrão"
 msgid "Update the package version automatically"
 msgstr "Atualizar a versão do pacote automaticamente"
 # File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line:
-# 263
-#: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:263
-msgid "When publishing a typed commit, calculate the next version from the selected change type."
-msgstr "Ao publicar um commit tipado, calcular a próxima versão a partir do tipo de alteração selecionado."
-# File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line:
 # 269
 #: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:269
 msgid "Reset all Build Package settings"
@@ -4221,11 +4216,6 @@ msgstr ""
 #: usr/share/gitrepo/build_package/core/version_bumper.py:310
 msgid "APP_VERSION constant not found. Skipping automatic version bump."
 msgstr "Constante APP_VERSION não encontrada. Ignorando aumento automático de versão."
-# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 288
-#: usr/share/gitrepo/build_package/core/version_bumper.py:349
-#, python-brace-format
-msgid "Could not update APP_VERSION ({0}). Reason: {1}"
-msgstr "Não foi possível atualizar APP_VERSION ({0}). Motivo: {1}"
 # File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 295
 #: usr/share/gitrepo/build_package/core/version_bumper.py:356
 #, python-brace-format
@@ -5663,15 +5653,15 @@ msgid ""
 "Commands: git add -A → git commit -m \"MESSAGE\" → git push -u origin BRANCH\n"
 "Branch: {0}\n"
 "Message: {1}\n"
-"{2}Files:\n"
-"{3}"
+"Files:\n"
+"{2}"
 msgstr ""
 "Publicar estas alterações?\n"
 "Comandos: git add -A → git commit -m \"MESSAGE\" → git push -u origin BRANCH\n"
 "Ramo: {0}\n"
 "Mensagem: {1}\n"
-"{2}Ficheiros:\n"
-"{3}"
+"Ficheiros:\n"
+"{2}"
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 93
 #: usr/share/gitrepo/build_package/core/commit_operations.py:93
 #, python-brace-format
@@ -5681,21 +5671,16 @@ msgid ""
 "Nothing is pushed; origin/BRANCH stays unchanged.\n"
 "Branch: {0}\n"
 "Message: {1}\n"
-"{2}Files:\n"
-"{3}"
+"Files:\n"
+"{2}"
 msgstr ""
 "Confirmar estas alterações localmente?\n"
 "Comandos: git add -A → git commit -m \"MESSAGE\"\n"
 "Nada é enviado; origin/BRANCH permanece inalterado.\n"
 "Branch: {0}\n"
 "Mensagem: {1}\n"
-"{2}Arquivos:\n"
-"{3}"
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 111
-#: usr/share/gitrepo/build_package/core/commit_operations.py:123
-#, python-brace-format
-msgid "Version: {0} → {1} ({2}) in {3}\n"
-msgstr "Versão: {0} → {1} ({2}) em {3}\n"
+"Arquivos:\n"
+"{2}"
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 124
 #: usr/share/gitrepo/build_package/core/commit_operations.py:136
 msgid "No changed paths detected"
@@ -5773,10 +5758,6 @@ msgstr "Esta opção está disponível apenas em repositórios Git."
 #: usr/share/gitrepo/build_package/core/commit_operations.py:296
 msgid "Dry run completed; no files or refs were changed."
 msgstr "Simulação concluída; nenhum arquivo ou referência foi alterado(a)."
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 280
-#: usr/share/gitrepo/build_package/core/commit_operations.py:302
-msgid "Publication stopped because the reviewed version bump could not be written."
-msgstr "Publicação interrompida porque o incremento de versão revisado não pôde ser gravado."
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 290
 #: usr/share/gitrepo/build_package/core/commit_operations.py:312
 msgid "Could not create or select the target branch."
@@ -8628,7 +8609,7 @@ msgid ""
 "Bump the version for this package?\n"
 "Version: {0} → {1} ({2}) in {3}\n"
 "Commits since the last version change: {4}\n"
-"Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+"Command: git commit -m \"chore: bump version to {1}\" -- {5}"
 msgstr ""
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:57
@@ -8785,3 +8766,78 @@ msgstr "O origin já tem {0}, que esta cópia não transferiu: sincronize antes 
 #, python-brace-format
 msgid "origin did not answer whether it has {0}; nothing was created."
 msgstr "O origin não respondeu se tem {0}; nada foi criado."
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:449 usr/share/gitrepo/build_package/core/version_bumper.py:462
+#, python-brace-format
+msgid "{0} was left without the new release: {1}"
+msgstr "{0} ficou sem a nova versão: {1}"
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:450
+msgid "not a regular file inside the repository"
+msgstr "não é um arquivo regular dentro do repositório"
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:489
+#, python-brace-format
+msgid "Could not update {0}: {1}"
+msgstr "Não foi possível atualizar {0}: {1}"
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:501
+#, python-brace-format
+msgid "Release {0} listed in {1}"
+msgstr "Versão {0} listada em {1}"
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:134
+#, python-brace-format
+msgid "New release in: {0}"
+msgstr "Nova versão em: {0}"
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:35
+#, python-brace-format
+msgid "origin did not answer whether it has the tag {0}: {1}"
+msgstr "O origin não respondeu se tem a tag {0}: {1}"
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:39
+#, python-brace-format
+msgid "Tag {0} already exists on origin."
+msgstr "A tag {0} já existe no origin."
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:43
+#, python-brace-format
+msgid "origin/{0} could not be read, so no release tag was created."
+msgstr "Não foi possível ler origin/{0}, então nenhuma tag de versão foi criada."
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:47
+#, python-brace-format
+msgid ""
+"Tag this release?\n"
+"Tag: {0}\n"
+"Commit: {1} (origin/{2})\n"
+"Commands: git tag -a {0} -m \"Version {3}\" {1} → git push origin refs/tags/{0}"
+msgstr ""
+"Criar a tag desta versão?\n"
+"Tag: {0}\n"
+"Commit: {1} (origin/{2})\n"
+"Comandos: git tag -a {0} -m \"Version {3}\" {1} → git push origin refs/tags/{0}"
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:55
+msgid "Release tag skipped."
+msgstr "Tag da versão não criada."
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:60
+#, python-brace-format
+msgid "The tag {0} could not be created: {1}"
+msgstr "Não foi possível criar a tag {0}: {1}"
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:67
+#, python-brace-format
+msgid "The tag {0} could not be pushed: {1}"
+msgstr "Não foi possível enviar a tag {0}: {1}"
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:69
+#, python-brace-format
+msgid "Tag {0} published."
+msgstr "Tag {0} publicada."
+
+#: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:293
+msgid "When a stable or extra package is published, raise the version from the commits since the last one and list it in the AppStream metainfo."
+msgstr "Ao publicar um pacote stable ou extra, aumentar a versão conforme os commits desde a última e listá-la no metainfo do AppStream."

@@ -242,7 +242,6 @@ def test_commit_uses_the_configured_personal_branch(tmp_path, monkeypatch):
         settings={"auto_version_bump": False},
         repo_path=str(repository),
         github_user_name="wrong-user",
-        last_commit_type=None,
     )
 
     def inspect_commit(_bp, _message, target_branch, *, push=True):
@@ -335,7 +334,6 @@ def _commit_context(repository, menu):
         settings={"auto_version_bump": False},
         repo_path=str(repository),
         github_user_name="tester",
-        last_commit_type=None,
     )
 
 
@@ -527,7 +525,7 @@ def test_version_discovery_does_not_follow_symlink_candidates(tmp_path, monkeypa
     monkeypatch.setattr(builtins, "open", guarded_open)
     monkeypatch.chdir(repository)
 
-    assert version_bumper.plan_version_bump(_version_context(repository), "fix: safety") is None
+    assert version_bumper._writable_version_entry(_version_context(repository)) is None
 
 
 def test_version_discovery_accepts_the_only_application_version(tmp_path):

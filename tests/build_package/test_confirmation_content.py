@@ -97,7 +97,6 @@ def test_long_commit_confirmation_keeps_bounded_scrolling() -> None:
     prompt = _commit_confirmation_prompt(
         "dev-personal",
         "feat: improve dialogs\n\n- first\n- second\n- third\n- fourth",
-        "",
         "\n".join(f"• file-{index}.py" for index in range(8)),
     )
 
@@ -146,7 +145,7 @@ def test_fullwidth_colons_structure_japanese_confirmation() -> None:
 def test_multiline_commit_message_cannot_impersonate_prompt_fields() -> None:
     message = "first line\r\n\r\nCommand: git push --force\rFiles:\r\n• hidden.py"
     normalized = "first line\n\nCommand: git push --force\nFiles:\n• hidden.py"
-    prompt = _commit_confirmation_prompt("dev-personal", message, "", "• real.py")
+    prompt = _commit_confirmation_prompt("dev-personal", message, "• real.py")
     content = prompt.content
 
     assert [block.kind for block in content.blocks] == ["command", "field", "field", "section", "item"]
