@@ -94,7 +94,7 @@ class BranchActionsMixin:
 
     def _show_branch_switch_dialog(self, target_branch, current_branch):
         """Show dialog asking what to do with local changes"""
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         dialog.set_heading(_("Uncommitted Changes Detected"))
         dialog.set_body(
             _("You have uncommitted changes. Preserve them with {0}, or discard them with {1}.").format(
@@ -153,7 +153,7 @@ class BranchActionsMixin:
         dialog.set_close_response("cancel")
 
         dialog.connect("response", self._on_branch_switch_response, target_branch)
-        dialog.present()
+        dialog.present(self)
 
     def _on_branch_switch_response(self, dialog, response, target_branch):
         """Handle branch switch dialog response"""
@@ -376,7 +376,7 @@ class BranchActionsMixin:
 
     def _show_create_branch_dialog(self, source_branch, target_branch):
         """Show dialog to create a branch that doesn't exist and push to remote"""
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
 
         dialog.set_heading(_("Create Branch '{0}'?").format(target_branch))
         dialog.set_body(
@@ -441,7 +441,7 @@ class BranchActionsMixin:
         dialog.set_close_response("cancel")
 
         dialog.connect("response", self._on_create_branch_response, source_branch, target_branch)
-        dialog.present()
+        dialog.present(self)
 
     def _on_create_branch_response(self, dialog, response, source_branch, target_branch):
         """Handle create branch dialog response — delegates to core/branch_handler.py."""
@@ -499,7 +499,7 @@ class BranchActionsMixin:
             self.show_error_toast(_("No branch to create from. Make a first commit before branching."))
             return
 
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         dialog.set_heading(_("Create a branch"))
         dialog.set_body(
             git_command_description("git branch NEW SOURCE", "git checkout NEW", "git push -u origin NEW (optional)")
@@ -550,7 +550,7 @@ class BranchActionsMixin:
             )
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self)
 
     def on_rename_branch_requested(self, widget):
         """Pick a local branch, type its new name and decide whether origin follows."""
@@ -563,7 +563,7 @@ class BranchActionsMixin:
             self.show_error_toast(_("No local branch can be renamed; main, master and dev are shared."))
             return
 
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         dialog.set_heading(_("Rename a branch"))
         dialog.set_body(
             git_command_description(
@@ -618,7 +618,7 @@ class BranchActionsMixin:
             self._run_branch_operation("rename", old_name, new_name=new_name, rename_remote=remote_row.get_active())
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self)
 
     def on_delete_branch_requested(self, widget):
         """Pick a branch, show what deleting it loses, and ask before removing it."""
@@ -633,7 +633,7 @@ class BranchActionsMixin:
             self.show_error_toast(_("No branch can be deleted: the checked-out branch and shared branches stay."))
             return
 
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
         dialog.set_heading(_("Delete a branch"))
         dialog.set_body(git_command_description("git branch -D BRANCH", "git push origin --delete BRANCH (optional)"))
         wrapper, group = _dialog_form()
@@ -711,7 +711,7 @@ class BranchActionsMixin:
             )
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self)
 
     def _run_branch_operation(self, kind, branch, **options):
         """Run one reviewed branch operation from core/branch_handler.py with progress."""
@@ -754,7 +754,7 @@ class BranchActionsMixin:
 
     def _show_merge_confirmation(self, source_branch, target_branch, auto_merge):
         """Show merge confirmation dialog"""
-        dialog = Adw.MessageDialog(transient_for=self, modal=True)
+        dialog = Adw.AlertDialog()
 
         dialog.set_heading(_("Propose branch integration?"))
         dialog.set_body("")
@@ -784,7 +784,6 @@ class BranchActionsMixin:
         action_label.set_hexpand(True)
         action_label.set_wrap(True)
         action_label.set_natural_wrap_mode(Gtk.NaturalWrapMode.WORD)
-        action_label.set_selectable(True)
         action_box.append(action_label)
         content_box.append(action_box)
 
@@ -830,7 +829,7 @@ class BranchActionsMixin:
         dialog.set_close_response("cancel")
 
         dialog.connect("response", self._on_merge_confirm_response, source_branch, target_branch, auto_merge)
-        dialog.present()
+        dialog.present(self)
 
     def _on_merge_confirm_response(self, dialog, response, source_branch, target_branch, auto_merge):
         """Handle merge confirmation response"""

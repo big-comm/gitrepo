@@ -5342,12 +5342,13 @@ msgstr "La fusion de {0} a échoué : {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Une branche de récupération a été créée pour la branche main locale : {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Une branche de récupération a été créée pour la branche {1} locale : {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "La branche origin/main est nécessaire pour les paquets stables et supplémentaires."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "La branche origin/{0} est nécessaire pour les paquets stables et supplémentaires."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5364,16 +5365,17 @@ msgstr ""
 "stable."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Synchroniser et publier main avant de lancer son workflow de paquet ?\n"
+"Synchroniser et publier {0} avant de lancer son workflow de paquet ?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (le cas échéant)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (le cas échéant)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5384,28 +5386,26 @@ msgstr "Erreur lors de la fusion : {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Publier {0} via main ?\n"
+"Publier {0} via {1} ?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (le cas échéant)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Les commits locaux de main sont conservés dans backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Les commits locaux de {1} sont conservés dans backup/{1}-before-stable-*."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr ""
-"Les branches distantes {0} et main ont été publiées, mais la branche main locale n'a pas pu être "
-"alignée : {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Les branches distantes {0} et {2} ont été publiées, mais la branche {2} locale n'a pas pu être alignée : {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format
@@ -8742,3 +8742,66 @@ msgstr "Impossible de lister les séries du noyau Big : {0}"
 #: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
 msgid "Could not list the Big kernel series; Big follows the current one"
 msgstr "Impossible de lister les séries du noyau Big ; Big suit la série actuelle"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+#: usr/share/gitrepo/build_package/core/build_package.py:656
+msgid "With --build testing: publish the branch and start the workflow without asking"
+msgstr "Avec --build testing : publie la branche et lance le workflow sans demander"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+#: usr/share/gitrepo/build_package/core/build_package.py:665
+msgid "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr "Avec --build : le répertoire du paquet à construire lorsqu’un dépôt en contient plusieurs (répétable)"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+#: usr/share/gitrepo/build_package/core/build_package.py:670
+msgid "--yes and --package apply only to --build."
+msgstr "--yes et --package ne s’appliquent qu’à --build."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+#: usr/share/gitrepo/build_package/core/build_package.py:674
+msgid "--yes builds only testing packages."
+msgstr "--yes ne construit que des paquets testing."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+#: usr/share/gitrepo/build_package/core/build_package.py:676
+msgid "--yes builds committed work: commit first and leave out --commit."
+msgstr "--yes ne construit que du travail commité : commitez d’abord et retirez --commit."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+#: usr/share/gitrepo/build_package/core/package_operations.py:46
+msgid "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr "L’arbre de travail contient des modifications non commitées : commitez-les avant de construire avec --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+#: usr/share/gitrepo/build_package/core/package_operations.py:48
+msgid "This repository holds several packages: name them with --package to build with --yes."
+msgstr "Ce dépôt contient plusieurs paquets : indiquez-les avec --package pour construire avec --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+#: usr/share/gitrepo/build_package/core/package_operations.py:50
+msgid "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr "Aucun token GitHub n’est enregistré : lancez bpkg une fois sans --yes pour en configurer un."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+#: usr/share/gitrepo/build_package/core/package_operations.py:65
+msgid "This repository builds a single package: leave out --package."
+msgstr "Ce dépôt construit un seul paquet : retirez --package."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+#: usr/share/gitrepo/build_package/core/package_operations.py:66
+#, python-brace-format
+msgid "No package directory {0} here; the packages are: {1}"
+msgstr "Aucun répertoire de paquet {0} ici ; les paquets sont : {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "Construire tous les paquets quand même ?"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "La lecture du PKGBUILD a modifié l’arbre de travail : commitez ou supprimez les modifications avant de construire avec --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "Votre nom d’utilisateur GitHub est introuvable, la branche personnelle n’a donc pas de nom : lancez bpkg une fois sans --yes, ou définissez-le avec git config gitrepo.personalBranch."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "origin a déjà {0}, que cette copie n’a pas récupérée : synchronisez avant de construire avec --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "origin n’a pas répondu s’il a {0} ; rien n’a été créé."

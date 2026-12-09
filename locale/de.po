@@ -5358,12 +5358,13 @@ msgstr "Zusammenführen von {0} fehlgeschlagen: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Wiederherstellungs-Branch für lokalen main erstellt: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Wiederherstellungs-Branch für lokalen {1} erstellt: {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "Der origin/main-Branch ist für stabile und zusätzliche Pakete erforderlich."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "Der origin/{0}-Branch ist für stabile und zusätzliche Pakete erforderlich."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5378,16 +5379,17 @@ msgid "Commit or stash local changes before building a stable package."
 msgstr "Lokale Änderungen committen oder stashen, bevor Sie ein stabilen Paket erstellen."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"main synchronisieren und veröffentlichen, bevor der Paket-Workflow gestartet wird?\n"
+"{0} synchronisieren und veröffentlichen, bevor der Paket-Workflow gestartet wird?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (falls vorhanden)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (falls vorhanden)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5398,28 +5400,26 @@ msgstr "Fehler beim Merge: {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"{0} über main veröffentlichen?\n"
+"{0} über {1} veröffentlichen?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (wenn vorhanden)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Lokale ausschließlich auf main vorhandene Commits werden in backup/main-before-stable-* gespeichert."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Lokale ausschließlich auf {1} vorhandene Commits werden in backup/{1}-before-stable-* gespeichert."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr ""
-"Remote-Branches {0} und main wurden veröffentlicht, aber der lokale main konnte nicht abgeglichen "
-"werden: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Remote-Branches {0} und {2} wurden veröffentlicht, aber der lokale {2} konnte nicht abgeglichen werden: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format
@@ -8770,3 +8770,66 @@ msgstr "Die Reihen des Big-Kernels konnten nicht aufgelistet werden: {0}"
 #: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
 msgid "Could not list the Big kernel series; Big follows the current one"
 msgstr "Die Reihen des Big-Kernels konnten nicht aufgelistet werden; Big folgt der aktuellen Reihe"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+#: usr/share/gitrepo/build_package/core/build_package.py:656
+msgid "With --build testing: publish the branch and start the workflow without asking"
+msgstr "Mit --build testing: den Branch veröffentlichen und den Workflow ohne Rückfrage starten"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+#: usr/share/gitrepo/build_package/core/build_package.py:665
+msgid "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr "Mit --build: das zu bauende Paketverzeichnis, wenn ein Repository mehrere enthält (wiederholbar)"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+#: usr/share/gitrepo/build_package/core/build_package.py:670
+msgid "--yes and --package apply only to --build."
+msgstr "--yes und --package gelten nur für --build."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+#: usr/share/gitrepo/build_package/core/build_package.py:674
+msgid "--yes builds only testing packages."
+msgstr "--yes baut nur Pakete für testing."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+#: usr/share/gitrepo/build_package/core/build_package.py:676
+msgid "--yes builds committed work: commit first and leave out --commit."
+msgstr "--yes baut nur committete Arbeit: Committen Sie zuerst und lassen Sie --commit weg."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+#: usr/share/gitrepo/build_package/core/package_operations.py:46
+msgid "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr "Das Arbeitsverzeichnis enthält nicht committete Änderungen: Committen Sie sie, bevor Sie mit --yes bauen."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+#: usr/share/gitrepo/build_package/core/package_operations.py:48
+msgid "This repository holds several packages: name them with --package to build with --yes."
+msgstr "Dieses Repository enthält mehrere Pakete: Geben Sie sie mit --package an, um mit --yes zu bauen."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+#: usr/share/gitrepo/build_package/core/package_operations.py:50
+msgid "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr "Kein GitHub-Token gespeichert: Führen Sie bpkg einmal ohne --yes aus, um eines einzurichten."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+#: usr/share/gitrepo/build_package/core/package_operations.py:65
+msgid "This repository builds a single package: leave out --package."
+msgstr "Dieses Repository baut ein einzelnes Paket: Lassen Sie --package weg."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+#: usr/share/gitrepo/build_package/core/package_operations.py:66
+#, python-brace-format
+msgid "No package directory {0} here; the packages are: {1}"
+msgstr "Kein Paketverzeichnis {0} vorhanden; die Pakete sind: {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "Trotzdem alle bauen?"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "Das Lesen des PKGBUILD hat das Arbeitsverzeichnis verändert: Committen oder entfernen Sie die Änderungen, bevor Sie mit --yes bauen."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "Ihr GitHub-Benutzername wurde nicht gefunden, daher hat der persönliche Branch keinen Namen: Führen Sie bpkg einmal ohne --yes aus oder legen Sie ihn mit git config gitrepo.personalBranch fest."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "origin hat bereits den Branch {0}, den dieser Checkout nicht abgerufen hat: Synchronisieren Sie, bevor Sie mit --yes bauen."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "origin hat nicht beantwortet, ob es den Branch {0} hat; es wurde nichts erstellt."

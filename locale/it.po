@@ -5334,12 +5334,13 @@ msgstr "Unione {0} non riuscita: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Creata una ramo di ripristino per il main locale: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Creata una ramo di ripristino per il {1} locale: {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "Il ramo origin/main è necessario per i pacchetti stabili e aggiuntivi."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "Il ramo origin/{0} è necessario per i pacchetti stabili e aggiuntivi."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5352,16 +5353,17 @@ msgid "Commit or stash local changes before building a stable package."
 msgstr "Esegui il commit o salva in stash le modifiche locali prima di creare un pacchetto stabile."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Sincronizzare e pubblicare main prima di avviare il flusso di lavoro del suo pacchetto?\n"
+"Sincronizzare e pubblicare {0} prima di avviare il flusso di lavoro del suo pacchetto?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (quando presente)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (quando presente)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5372,26 +5374,26 @@ msgstr "Errore durante il merge: {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Pubblicare {0} tramite main?\n"
+"Pubblicare {0} tramite {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (quando presente)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"I commit locali solo di main vengono conservati in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"I commit locali solo di {1} vengono conservati in backup/{1}-before-stable-*."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr "I rami remoti {0} e main sono stati pubblicati, ma il main locale non può essere allineato: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "I rami remoti {0} e {2} sono stati pubblicati, ma il {2} locale non può essere allineato: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format
@@ -8722,3 +8724,66 @@ msgstr "Impossibile elencare le serie del kernel Big: {0}"
 #: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
 msgid "Could not list the Big kernel series; Big follows the current one"
 msgstr "Impossibile elencare le serie del kernel Big; Big segue la serie attuale"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+#: usr/share/gitrepo/build_package/core/build_package.py:656
+msgid "With --build testing: publish the branch and start the workflow without asking"
+msgstr "Con --build testing: pubblica il branch e avvia il workflow senza chiedere"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+#: usr/share/gitrepo/build_package/core/build_package.py:665
+msgid "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr "Con --build: la directory del pacchetto da compilare quando un repository ne contiene diversi (ripetibile)"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+#: usr/share/gitrepo/build_package/core/build_package.py:670
+msgid "--yes and --package apply only to --build."
+msgstr "--yes e --package valgono solo con --build."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+#: usr/share/gitrepo/build_package/core/build_package.py:674
+msgid "--yes builds only testing packages."
+msgstr "--yes compila solo pacchetti testing."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+#: usr/share/gitrepo/build_package/core/build_package.py:676
+msgid "--yes builds committed work: commit first and leave out --commit."
+msgstr "--yes compila solo lavoro con commit: esegui prima il commit e ometti --commit."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+#: usr/share/gitrepo/build_package/core/package_operations.py:46
+msgid "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr "L’albero di lavoro ha modifiche senza commit: esegui il commit prima di compilare con --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+#: usr/share/gitrepo/build_package/core/package_operations.py:48
+msgid "This repository holds several packages: name them with --package to build with --yes."
+msgstr "Questo repository contiene diversi pacchetti: indicali con --package per compilare con --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+#: usr/share/gitrepo/build_package/core/package_operations.py:50
+msgid "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr "Nessun token GitHub salvato: esegui bpkg una volta senza --yes per configurarlo."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+#: usr/share/gitrepo/build_package/core/package_operations.py:65
+msgid "This repository builds a single package: leave out --package."
+msgstr "Questo repository compila un solo pacchetto: ometti --package."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+#: usr/share/gitrepo/build_package/core/package_operations.py:66
+#, python-brace-format
+msgid "No package directory {0} here; the packages are: {1}"
+msgstr "Nessuna directory di pacchetto {0} qui; i pacchetti sono: {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "Compilare comunque tutti?"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "La lettura del PKGBUILD ha modificato l’albero di lavoro: esegui il commit o rimuovi le modifiche prima di compilare con --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "Il tuo nome utente GitHub non è stato trovato, quindi il ramo personale non ha un nome: esegui bpkg una volta senza --yes, oppure impostalo con git config gitrepo.personalBranch."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "origin ha già {0}, che questa copia non ha scaricato: sincronizza prima di compilare con --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "origin non ha risposto se ha {0}; non è stato creato nulla."

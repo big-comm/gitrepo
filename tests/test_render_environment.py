@@ -1,4 +1,3 @@
-# intentional-log: subprocess fixtures print JSON for the parent test to assert.
 import json
 import ast
 import os

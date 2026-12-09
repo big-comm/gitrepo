@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 
+import pytest
+
 SOURCE_TEXT = "Build and publish a package"
 EXPECTED_PT_BR = "Compilar e publicar um pacote"
 FORBIDDEN_TRANSLATION_MARKERS = (
@@ -57,6 +59,12 @@ PROTECTED_PATTERNS = (
     re.compile(r"github\.com/[A-Za-z0-9_./-]+"),
     re.compile(r"dev-[A-Za-z0-9_{}-]+"),
 )
+
+
+@pytest.fixture(autouse=True, scope="module")
+def compiled_catalogs() -> None:
+    """Compile the catalogs as the package build does."""
+    subprocess.run(["bash", "locale/compile-catalogs.sh"], check=True)
 
 
 def test_pt_br_translation_uses_packaged_catalog() -> None:

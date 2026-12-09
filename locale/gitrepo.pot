@@ -5883,13 +5883,14 @@ msgstr  ""
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 410
 #, python-brace-format
-msgid   "Created a recovery branch for local main: {0}"
-msgstr  ""
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr ""
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 455
-msgid   "The origin/main branch is required for stable and extra packages."
-msgstr  ""
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr ""
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 477
@@ -5906,10 +5907,11 @@ msgstr  ""
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 525
-msgid   "Synchronize and publish main before starting its package workflow?\n"
+#, python-brace-format
+msgid   "Synchronize and publish {0} before starting its package workflow?\n"
         "git fetch origin --prune\n"
-        "git merge refs/remotes/origin/main --no-edit (when present)\n"
-        "git push origin refs/heads/main:refs/heads/main"
+        "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+        "git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr  ""
 
 #
@@ -5922,21 +5924,19 @@ msgstr  ""
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 579
 #, python-brace-format
-msgid   "Publish {0} through main?\n"
+msgid   "Publish {0} through {1}?\n"
         "git fetch origin --prune\n"
         "git checkout {0}\n"
         "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-        "git merge refs/remotes/origin/main --no-edit\n"
-        "git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/"
-        "{0}:refs/heads/main\n"
-        "Local-only main commits are preserved in backup/main-before-stable-*."
+        "git merge refs/remotes/origin/{1} --no-edit\n"
+        "git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+        "Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr  ""
 
 #
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 605
 #, python-brace-format
-msgid   "Remote branches {0} and main were published, but local main could "
-        "not be aligned: {1}"
+msgid   "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
 msgstr  ""
 
 #
@@ -9928,4 +9928,81 @@ msgstr  ""
 #
 # File: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py, line: 469
 msgid  "{0} • {1} • kernel {2} • Secure Boot"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+msgid   "With --build testing: publish the branch and start the workflow without asking"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+msgid   "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+msgid   "--yes and --package apply only to --build."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+msgid   "--yes builds only testing packages."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+msgid   "--yes builds committed work: commit first and leave out --commit."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+msgid   "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+msgid   "This repository holds several packages: name them with --package to build with --yes."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+msgid   "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+msgid   "This repository builds a single package: leave out --package."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+msgid   "No package directory {0} here; the packages are: {1}"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+msgid   "Build them all anyway?"
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+msgid   "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+msgid   "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#, python-brace-format
+msgid   "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr  ""
+
+#
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#, python-brace-format
+msgid   "origin did not answer whether it has {0}; nothing was created."
 msgstr  ""

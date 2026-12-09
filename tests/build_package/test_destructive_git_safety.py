@@ -291,7 +291,7 @@ def test_variable_branch_pushes_use_fully_qualified_refspecs(build_package_modul
 
     pushes = [command for command in calls if command[:2] == ["git", "push"]]
     assert pushes == [
-        ["git", "push", "-u", "origin", "refs/heads/+topic:refs/heads/+topic"],
+        ["git", "push", "--force-with-lease=refs/heads/+topic:", "-u", "origin", "refs/heads/+topic:refs/heads/+topic"],
         ["git", "push", "-u", "origin", "refs/heads/+topic:refs/heads/+topic"],
         ["git", "push", "origin", "refs/heads/+topic:refs/heads/+topic"],
     ]
@@ -347,7 +347,7 @@ def test_pull_plan_uses_exact_remote_branch_refs(build_package_modules, monkeypa
     monkeypatch.setattr(pull_operations.subprocess._subprocess, "run", record_run)
     bp = SimpleNamespace(logger=Logger(), menu=SimpleNamespace(), dry_run_mode=False)
 
-    assert pull_operations._remote_branch_exists("+topic") is True
+    assert pull_operations.GitUtils.remote_branch_exists("+topic") is True
     plan = pull_operations._create_pull_plan(bp, "+topic", should_stash=False)
 
     assert calls == [["git", "ls-remote", "--exit-code", "--heads", "origin", "refs/heads/+topic"]]

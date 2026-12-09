@@ -1,4 +1,3 @@
-# intentional-log: startup failures remain visible when no GUI error surface exists.
 #
 # gui/main_gui.py - Entry point for Build Package GUI interface
 #
@@ -398,17 +397,6 @@ def main():
         return app.run(sys.argv)
     except Exception as exc:
         print(_("GUI Error: {0}").format(exc))
-        try:
-            error_dialog = Gtk.MessageDialog(
-                message_type=Gtk.MessageType.ERROR,
-                buttons=Gtk.ButtonsType.OK,
-                text=_("Failed to start GUI interface"),
-            )
-            error_dialog.format_secondary_text(str(exc))
-            error_dialog.run()
-            error_dialog.destroy()
-        except Exception:
-            print(_("Fatal GUI Error: {0}").format(exc))
         return 1
 
 

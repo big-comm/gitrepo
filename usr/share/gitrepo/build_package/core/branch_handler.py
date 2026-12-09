@@ -1,4 +1,3 @@
-# intentional-log: branch recovery failures must remain visible to CLI callers.
 #
 # core/branch_handler.py - Branch-switching and commit flow
 #
@@ -321,10 +320,13 @@ def create_branch_and_push(bp, source_branch: str, target_branch: str) -> bool:
         # Step 3: Push to remote
         refspec = f"refs/heads/{target_branch}:refs/heads/{target_branch}"
         log("cyan", _("Pushing to remote..."))
-        log("dim", f"    git push -u origin {refspec}")
+        # An empty lease: the push creates the branch on origin or fails,
+        # never moves one that appeared there meanwhile.
+        lease = f"--force-with-lease=refs/heads/{target_branch}:"
+        log("dim", f"    git push {lease} -u origin {refspec}")
 
         push_result = subprocess.run_git(
-            ["git", "push", "-u", "origin", refspec],
+            ["git", "push", lease, "-u", "origin", refspec],
             capture_output=True,
             text=True,
             check=False,

@@ -655,8 +655,7 @@ class CommitWidget(Gtk.Box):
     def on_undo_clicked(self, button):
         """Handle undo last commit button click with confirmation"""
         # Show confirmation dialog
-        dialog = Adw.MessageDialog.new(
-            self.get_root(),
+        dialog = Adw.AlertDialog.new(
             _("Undo Last Commit?"),
             _(
                 "This will undo your last commit but keep all changes in your working directory.\n\nYou can then modify files and commit again."
@@ -671,7 +670,6 @@ class CommitWidget(Gtk.Box):
         def on_response(dialog, response):
             if response == "undo":
                 self.emit("undo-commit-requested")
-            dialog.close()
 
         dialog.connect("response", on_response)
-        dialog.present()
+        dialog.present(self.get_root())

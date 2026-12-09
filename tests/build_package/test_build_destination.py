@@ -81,6 +81,7 @@ def test_dispatch_goes_to_the_selected_organization(modules, monkeypatch):
     monkeypatch.setattr(api_module.requests, "post", lambda url, **kw: calls.append((url, kw["json"])) or Response())
     monkeypatch.setattr(api_module.GitHubAPI, "_report_dispatched_run", lambda *a, **k: None)
     monkeypatch.setattr(api_module.GitUtils, "get_repo_name", staticmethod(lambda: "biglinux/bigcontrolcenter"))
+    monkeypatch.setattr(api_module.GitUtils, "default_branch", staticmethod(lambda: "main"))
     api = api_module.GitHubAPI("token", "biglinux")
     logger = SimpleNamespace(log=lambda *a: None)
     assert api.trigger_workflow("bigcontrolcenter", "stable", "", False, False, logger)
@@ -148,3 +149,44 @@ def test_an_unknown_destination_is_not_remembered(modules, tmp_path, monkeypatch
     _repository(tmp_path, monkeypatch, "biglinux/big-multimedia")
     assert not destination.remember_destination(_settings(modules), "someone-else")
     assert _settings(modules).get("build_destinations") == {}
+
+
+def test_build_option_names_each_repository(modules):
+    """--build takes every repository a destination publishes to."""
+    for repository in {kind for kinds in modules.config.DESTINATION_BRANCHES.values() for kind in kinds}:
+        assert modules.build.parse_arguments(["--build", repository]).build == repository
+
+
+def test_yes_and_package_belong_to_build(modules):
+    args = modules.build.parse_arguments(
+        ["--build", "testing", "--yes", "-p", "big-audio-player", "-p", "big-video-player"]
+    )
+    assert args.yes and args.packages == ["big-audio-player", "big-video-player"]
+
+
+@pytest.mark.parametrize(
+    ("argv", "error"),
+    [
+        (["--yes"], "--build"),
+        (["--package", "big-audio-player"], "--build"),
+        (["--build", "stable", "--yes"], "testing"),
+        (["--build", "testing", "--yes", "--commit", "fix"], "--commit"),
+        (["--build", "testing", "--yes", "-F", "message.txt"], "--commit"),
+    ],
+)
+def test_yes_and_package_refuse_other_uses(modules, capsys, argv, error):
+    with pytest.raises(SystemExit):
+        modules.build.parse_arguments(argv)
+    assert error in capsys.readouterr().err.splitlines()[-1]
+
+
+def test_refused_build_exits_nonzero(modules, monkeypatch):
+    """A build the command refuses, here outside any repository, ends with a
+    failing status, for scripts."""
+    import sys
+
+    main_cli = importlib.import_module("gitrepo.build_package.cli.main_cli")
+    monkeypatch.setattr(sys, "argv", ["bpkg", "--build", "testing", "-n"])
+    with pytest.raises(SystemExit) as stopped:
+        main_cli.main()
+    assert stopped.value.code == 1

@@ -5359,12 +5359,13 @@ msgstr "Η συγχώνευση {0} απέτυχε: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 255
 #: usr/share/gitrepo/build_package/core/package_operations.py:388
 #, python-brace-format
-msgid "Created a recovery branch for local main: {0}"
-msgstr "Δημιουργήθηκε ένα υποκατάστημα ανάκτησης για το τοπικό main: {0}"
+msgid "Created a recovery branch for local {1}: {0}"
+msgstr "Δημιουργήθηκε ένα υποκατάστημα ανάκτησης για το τοπικό {1}: {0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 300
 #: usr/share/gitrepo/build_package/core/package_operations.py:433
-msgid "The origin/main branch is required for stable and extra packages."
-msgstr "Το υποκατάστημα origin/main απαιτείται για σταθερά και επιπλέον πακέτα."
+#, python-brace-format
+msgid "The origin/{0} branch is required for stable and extra packages."
+msgstr "Το υποκατάστημα origin/{0} απαιτείται για σταθερά και επιπλέον πακέτα."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 322
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 353
 #: usr/share/gitrepo/build_package/core/package_operations.py:455 usr/share/gitrepo/build_package/core/package_operations.py:486
@@ -5381,17 +5382,17 @@ msgstr ""
 "σταθερού πακέτου."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 370
 #: usr/share/gitrepo/build_package/core/package_operations.py:503
+#, python-brace-format
 msgid ""
-"Synchronize and publish main before starting its package workflow?\n"
+"Synchronize and publish {0} before starting its package workflow?\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (when present)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (when present)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 msgstr ""
-"Να γίνει συγχρονισμός και δημοσίευση του main πριν από την έναρξη της ροής εργασίας του πακέτου "
-"του;\n"
+"Να γίνει συγχρονισμός και δημοσίευση του {0} πριν από την έναρξη της ροής εργασίας του πακέτου του;\n"
 "git fetch origin --prune\n"
-"git merge refs/remotes/origin/main --no-edit (αν υπάρχει)\n"
-"git push origin refs/heads/main:refs/heads/main"
+"git merge refs/remotes/origin/{0} --no-edit (αν υπάρχει)\n"
+"git push origin refs/heads/{0}:refs/heads/{0}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 383
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 458
 #: usr/share/gitrepo/build_package/core/package_operations.py:516 usr/share/gitrepo/build_package/core/package_operations.py:591
@@ -5402,28 +5403,26 @@ msgstr "Σφάλμα κατά τη συγχώνευση: {0}"
 #: usr/share/gitrepo/build_package/core/package_operations.py:557
 #, python-brace-format
 msgid ""
-"Publish {0} through main?\n"
+"Publish {0} through {1}?\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (when present)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Local-only main commits are preserved in backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Local-only {1} commits are preserved in backup/{1}-before-stable-*."
 msgstr ""
-"Να δημοσιευτεί το {0} μέσω του main;\n"
+"Να δημοσιευτεί το {0} μέσω του {1};\n"
 "git fetch origin --prune\n"
 "git checkout {0}\n"
 "git merge refs/remotes/origin/{0} --no-edit (αν υπάρχει)\n"
-"git merge refs/remotes/origin/main --no-edit\n"
-"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/main\n"
-"Οι δεσμεύσεις μόνο τοπικού main διατηρούνται στο backup/main-before-stable-*."
+"git merge refs/remotes/origin/{1} --no-edit\n"
+"git push --atomic origin refs/heads/{0}:refs/heads/{0} refs/heads/{0}:refs/heads/{1}\n"
+"Οι δεσμεύσεις μόνο τοπικού {1} διατηρούνται στο backup/{1}-before-stable-*."
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 450
 #: usr/share/gitrepo/build_package/core/package_operations.py:583
 #, python-brace-format
-msgid "Remote branches {0} and main were published, but local main could not be aligned: {1}"
-msgstr ""
-"Τα απομακρυσμένα υποκαταστήματα {0} και main δημοσιεύτηκαν, αλλά το τοπικό main δεν μπόρεσε να "
-"ευθυγραμμιστεί: {1}"
+msgid "Remote branches {0} and {2} were published, but local {2} could not be aligned: {1}"
+msgstr "Τα απομακρυσμένα υποκαταστήματα {0} και {2} δημοσιεύτηκαν, αλλά το τοπικό {2} δεν μπόρεσε να ευθυγραμμιστεί: {1}"
 # File: usr/share/gitrepo/build_package/core/package_operations.py, line: 473
 #: usr/share/gitrepo/build_package/core/package_operations.py:606
 #, python-brace-format
@@ -8771,3 +8770,66 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση των σειρών τ�
 #: usr/share/gitrepo/build_iso/gui/widgets/build_widget.py:609
 msgid "Could not list the Big kernel series; Big follows the current one"
 msgstr "Δεν ήταν δυνατή η εμφάνιση των σειρών του πυρήνα Big· το Big ακολουθεί την τρέχουσα σειρά"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 656
+#: usr/share/gitrepo/build_package/core/build_package.py:656
+msgid "With --build testing: publish the branch and start the workflow without asking"
+msgstr "Με --build testing: δημοσιεύει τον κλάδο και ξεκινά τη ροή εργασιών χωρίς ερώτηση"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 665
+#: usr/share/gitrepo/build_package/core/build_package.py:665
+msgid "With --build: the package directory to build where a repository holds several (repeatable)"
+msgstr "Με --build: ο κατάλογος του πακέτου προς κατασκευή, όταν ένα αποθετήριο περιέχει πολλά (επαναλαμβανόμενο)"
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
+#: usr/share/gitrepo/build_package/core/build_package.py:670
+msgid "--yes and --package apply only to --build."
+msgstr "Τα --yes και --package ισχύουν μόνο με το --build."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
+#: usr/share/gitrepo/build_package/core/build_package.py:674
+msgid "--yes builds only testing packages."
+msgstr "Το --yes κατασκευάζει μόνο πακέτα testing."
+# File: usr/share/gitrepo/build_package/core/build_package.py, line: 676
+#: usr/share/gitrepo/build_package/core/build_package.py:676
+msgid "--yes builds committed work: commit first and leave out --commit."
+msgstr "Το --yes κατασκευάζει μόνο εργασία με commit: κάντε πρώτα commit και παραλείψτε το --commit."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 46
+#: usr/share/gitrepo/build_package/core/package_operations.py:46
+msgid "The working tree has uncommitted changes: commit them before building with --yes."
+msgstr "Το δέντρο εργασίας έχει αλλαγές χωρίς commit: κάντε commit σε αυτές πριν από την κατασκευή με --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 48
+#: usr/share/gitrepo/build_package/core/package_operations.py:48
+msgid "This repository holds several packages: name them with --package to build with --yes."
+msgstr "Αυτό το αποθετήριο περιέχει πολλά πακέτα: ορίστε τα με --package για κατασκευή με --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 50
+#: usr/share/gitrepo/build_package/core/package_operations.py:50
+msgid "No GitHub token is saved: run bpkg once without --yes to set one up."
+msgstr "Δεν έχει αποθηκευτεί κλειδί GitHub (token): εκτελέστε μία φορά το bpkg χωρίς --yes για να το ρυθμίσετε."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 65
+#: usr/share/gitrepo/build_package/core/package_operations.py:65
+msgid "This repository builds a single package: leave out --package."
+msgstr "Αυτό το αποθετήριο κατασκευάζει ένα μόνο πακέτο: παραλείψτε το --package."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 66
+#: usr/share/gitrepo/build_package/core/package_operations.py:66
+#, python-brace-format
+msgid "No package directory {0} here; the packages are: {1}"
+msgstr "Δεν υπάρχει κατάλογος πακέτου {0} εδώ· τα πακέτα είναι: {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "Να γίνει κατασκευή όλων παρ’ όλα αυτά;"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "Η ανάγνωση του PKGBUILD άλλαξε το δέντρο εργασίας: κάντε commit ή αφαιρέστε τις αλλαγές πριν από την κατασκευή με --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "Το όνομα χρήστη σας στο GitHub δεν βρέθηκε, οπότε ο προσωπικός κλάδος δεν έχει όνομα: εκτελέστε μία φορά το bpkg χωρίς --yes ή ορίστε το με git config gitrepo.personalBranch."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "Το origin έχει ήδη τον κλάδο {0}, που αυτό το αντίγραφο δεν έχει λάβει: κάντε συγχρονισμό πριν από την κατασκευή με --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "Το origin δεν απάντησε αν έχει τον κλάδο {0}· δεν δημιουργήθηκε τίποτα."

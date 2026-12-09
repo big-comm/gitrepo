@@ -100,7 +100,8 @@ Some terminal examples:
 bpkg                                   # interactive menu (includes "Sync with main")
 bpkg --commit "fix: handle empty input" # commit and push
 bpkg --commit-only --commit "wip"      # commit locally, publish later
-bpkg --build dev                       # commit, push, and build a package
+bpkg --build testing                   # commit, push, and build a package for testing
+bpkg --build testing --yes -p big-audio-player # no questions; -p picks a package where there are several
 bpkg --aur google-chrome               # build a package from the AUR
 bpkg --dry-run                         # show what would run, change nothing
 
@@ -195,7 +196,7 @@ GitRepo follows the XDG directory conventions:
 
 ## Languages
 
-The graphical applications, command-line interfaces, desktop entries, and file-manager actions are translated into 29 languages. Gettext catalogs live in `locale/`; the compiled runtime catalogs are installed below `usr/share/locale/`.
+The graphical applications, command-line interfaces, desktop entries, and file-manager actions are translated into 29 languages. Gettext catalogs live in `locale/`; `locale/compile-catalogs.sh` compiles them below `usr/share/locale/` when the package is built and when a launcher runs from a checkout; both need `msgfmt` from gettext.
 
 ## Project structure
 
@@ -208,8 +209,7 @@ usr/share/gitrepo/build_iso/     Build ISO CLI, core, and GTK interface
 usr/share/gitrepo/file_manager/  repository status for the file-manager emblems
 usr/share/gitrepo/icons/         flat private GTK icon catalog
 usr/share/icons/hicolor/         application icons and emblems
-usr/share/locale/                compiled runtime translations
-locale/                          gettext PO sources and POT template
+locale/                          gettext PO sources, POT template and their compiler
 docs/images/                     icons and screenshots used by this README
 tests/                           contract and regression tests
 pkgbuild/PKGBUILD                Arch Linux package recipe

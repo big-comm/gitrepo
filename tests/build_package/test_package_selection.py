@@ -494,5 +494,6 @@ def test_a_single_package_repository_is_never_asked(tmp_path, monkeypatch):
     monkeypatch.setattr(GitUtils, "get_repo_root_path", staticmethod(lambda: str(tmp_path)))
     menu = mock.Mock()
 
-    assert package_operations._choose_package_directories(mock.Mock(menu=menu, logger=Logger())) == [""]
+    bp = mock.Mock(menu=menu, logger=Logger(), package_choice=None)
+    assert package_operations._choose_package_directories(bp) == [""]
     menu.choose_packages.assert_not_called()

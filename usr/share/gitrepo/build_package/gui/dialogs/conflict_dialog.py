@@ -1,4 +1,3 @@
-# intentional-log: unresolved markers and resolution failures require operator action.
 #
 # gui/dialogs/conflict_dialog.py - Visual conflict resolution dialog
 #

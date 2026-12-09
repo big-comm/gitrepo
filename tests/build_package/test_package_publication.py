@@ -1,4 +1,6 @@
 import subprocess
+
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -17,19 +19,19 @@ def run_git(repository: Path, *args: str) -> str:
     ).stdout.strip()
 
 
-def create_repository(tmp_path: Path) -> tuple[Path, Path]:
+def create_repository(tmp_path: Path, default_branch: str = "main") -> tuple[Path, Path]:
     remote = tmp_path / "remote.git"
     repository = tmp_path / "work"
     subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
     repository.mkdir()
-    run_git(repository, "init", "-b", "main")
+    run_git(repository, "init", "-b", default_branch)
     run_git(repository, "config", "user.name", "Package Test")
     run_git(repository, "config", "user.email", "package@example.invalid")
     (repository / "base.txt").write_text("base\n", encoding="utf-8")
     run_git(repository, "add", "base.txt")
     run_git(repository, "commit", "-m", "base")
     run_git(repository, "remote", "add", "origin", str(remote))
-    run_git(repository, "push", "-u", "origin", "main")
+    run_git(repository, "push", "-u", "origin", default_branch)
     return repository, remote
 
 
@@ -342,6 +344,82 @@ def test_source_conflicts_are_never_grouped_as_translations(tmp_path, monkeypatc
     assert bp.menu.menus == []
 
 
+@pytest.mark.parametrize("set_head", [True, False])
+def test_stable_promotion_goes_to_a_master_default_branch(tmp_path, monkeypatch, set_head):
+    """A repository whose default branch is master is published through master,
+    whether or not the clone knows origin/HEAD, and gets no main branch."""
+    repository, remote = create_repository(tmp_path, "master")
+    if set_head:
+        run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._merge_to_main(bp, "dev-tester")
+
+    assert run_git(remote, "rev-parse", "refs/heads/master") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/main") == ""
+    assert "refs/heads/dev-tester:refs/heads/master" in str(bp.menu.questions[0])
+    assert run_git(repository, "branch", "--show-current") == "dev-tester"
+
+
+def test_stable_follows_a_default_branch_changed_after_cloning(tmp_path, monkeypatch):
+    """A clone made while origin's default was master publishes to main once
+    origin's default moved there, though its origin/HEAD still says master."""
+    repository, remote = create_repository(tmp_path, "master")
+    run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(remote, "branch", "main", "master")
+    run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+    master_before = run_git(remote, "rev-parse", "refs/heads/master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._prepare_working_branch(bp, "stable") == "main"
+
+    assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "rev-parse", "refs/heads/master") == master_before
+
+
+def test_stable_follows_a_default_branch_renamed_after_cloning(tmp_path, monkeypatch):
+    """A clone made before origin renamed master to main publishes to main and
+    never brings master back."""
+    repository, remote = create_repository(tmp_path, "master")
+    run_git(repository, "remote", "set-head", "origin", "master")
+    run_git(repository, "checkout", "-b", "dev-tester")
+    (repository / "feature.txt").write_text("feature\n", encoding="utf-8")
+    run_git(repository, "add", "feature.txt")
+    run_git(repository, "commit", "-m", "feature")
+    run_git(repository, "push", "-u", "origin", "dev-tester")
+    run_git(remote, "branch", "-m", "master", "main")
+    run_git(remote, "symbolic-ref", "HEAD", "refs/heads/main")
+
+    monkeypatch.chdir(repository)
+    bp = build_package()
+    assert package_operations._prepare_working_branch(bp, "stable") == "main"
+
+    assert run_git(remote, "rev-parse", "refs/heads/main") == run_git(remote, "rev-parse", "refs/heads/dev-tester")
+    assert run_git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/master") == ""
+
+
+def test_default_branch_skips_a_deleted_recorded_head(tmp_path, monkeypatch):
+    """An origin/HEAD naming a branch origin no longer has is not trusted."""
+    repository, _remote = create_repository(tmp_path, "master")
+    run_git(repository, "push", "origin", "master:main")
+    run_git(repository, "fetch", "origin")
+    run_git(repository, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/gone")
+    monkeypatch.chdir(repository)
+    assert GitUtils.default_branch() == "main"
+
+
 def test_alignment_failure_reports_that_remote_promotion_already_succeeded(monkeypatch):
     monkeypatch.setattr(package_operations, "_", lambda message: message)
     monkeypatch.setattr(GitUtils, "has_changes", staticmethod(lambda: False))
@@ -352,10 +430,10 @@ def test_alignment_failure_reports_that_remote_promotion_already_succeeded(monke
         "run_git",
         lambda command, **_kwargs: subprocess.CompletedProcess(command, 0, stdout="", stderr=""),
     )
-    monkeypatch.setattr(package_operations, "_create_main_backup_if_needed", lambda _bp: "")
-    monkeypatch.setattr(package_operations, "_sync_source_and_promote_main", lambda _bp, _branch: True)
+    monkeypatch.setattr(package_operations, "_create_main_backup_if_needed", lambda _bp, _base: "")
+    monkeypatch.setattr(package_operations, "_sync_source_and_promote_main", lambda _bp, _branch, _base: True)
 
-    def fail_alignment():
+    def fail_alignment(_base):
         raise subprocess.CalledProcessError(1, ["git", "branch"], stderr="alignment failed")
 
     monkeypatch.setattr(package_operations, "_align_local_main", fail_alignment)
@@ -383,9 +461,9 @@ def test_stable_from_main_publishes_local_commits_before_dispatch(tmp_path, monk
             return True
 
         @staticmethod
-        def trigger_workflow(package, branch_type, branch, aur, tmate, logger):
+        def trigger_workflow(package, branch_type, branch, aur, tmate, logger, base=""):
             remote_head = run_git(remote, "rev-parse", "refs/heads/main")
-            dispatches.append((package, branch_type, branch, aur, tmate, logger, remote_head))
+            dispatches.append((package, branch_type, branch, aur, tmate, logger, base, remote_head))
             return True
 
     monkeypatch.chdir(repository)
@@ -398,7 +476,7 @@ def test_stable_from_main_publishes_local_commits_before_dispatch(tmp_path, monk
     assert package_operations.commit_and_generate_package(bp, "stable")
 
     assert dispatches[0][1:3] == ("stable", "")
-    assert dispatches[0][-1] == local_head
+    assert dispatches[0][-2:] == ("main", local_head)
     assert len(bp.menu.questions) == 2
     assert "--atomic" not in bp.menu.questions[0]
     assert "refs/heads/main:refs/heads/main" in bp.menu.questions[0]
@@ -431,8 +509,8 @@ def test_stable_uses_package_name_after_main_sync(tmp_path, monkeypatch):
             return True
 
         @staticmethod
-        def trigger_workflow(package, branch_type, branch, aur, tmate, logger):
-            dispatches.append((package, branch_type, branch, aur, tmate, logger))
+        def trigger_workflow(package, branch_type, branch, aur, tmate, logger, base=""):
+            dispatches.append((package, branch_type, branch, aur, tmate, logger, base))
             return True
 
     monkeypatch.chdir(repository)
@@ -447,6 +525,7 @@ def test_stable_uses_package_name_after_main_sync(tmp_path, monkeypatch):
 
     assert package_names == ["old-demo", "new-demo"]
     assert dispatches[0][:3] == ("new-demo", "stable", "")
+    assert dispatches[0][-1] == "main"
     assert (repository / "PKGBUILD").read_text(encoding="utf-8") == "pkgname=new-demo\n"
 
 
@@ -614,7 +693,7 @@ def test_testing_offers_to_create_the_missing_personal_branch(tmp_path, monkeypa
             return True
 
         @staticmethod
-        def trigger_workflow(*args):
+        def trigger_workflow(*args, **extra):
             dispatched.append(args)
             return True
 
@@ -662,3 +741,271 @@ def test_testing_does_not_offer_to_create_an_existing_branch(tmp_path, monkeypat
     assert package_operations.commit_and_generate_package(bp, "testing") is False
     assert not bp.menu.questions
     assert GitUtils.get_current_branch() == "main"
+
+
+def _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=True):
+    repository, remote = create_repository(tmp_path)
+    if branch_exists:
+        run_git(repository, "checkout", "-b", "dev-selected")
+    run_git(repository, "config", "--local", "gitrepo.personalBranch", "dev-selected")
+
+    class GitHubAPI:
+        @staticmethod
+        def ensure_github_token(_logger):
+            return True
+
+        @staticmethod
+        def get_github_token_optional():
+            return "token"
+
+        @staticmethod
+        def trigger_workflow(*args, **extra):
+            dispatched.append(args)
+            return True
+
+    monkeypatch.chdir(repository)
+    monkeypatch.setattr(GitUtils, "get_package_name", staticmethod(lambda *_directory: "demo"))
+    bp = build_package(Menu(answer=False))
+    bp.is_git_repo = True
+    bp.github_api = GitHubAPI()
+    bp.organization = "example"
+    bp.args = SimpleNamespace(commit=None)
+    bp.assume_yes = True
+    bp.package_choice = None
+    return repository, remote, bp
+
+
+def test_yes_publishes_and_dispatches_without_asking(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is True
+
+    assert bp.menu.questions == []
+    assert run_git(remote, "rev-parse", "refs/heads/dev-selected") == run_git(repository, "rev-parse", "HEAD")
+    assert len(dispatched) == 1
+
+
+def test_yes_refuses_uncommitted_changes(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+    (repository / "draft.txt").write_text("draft\n", encoding="utf-8")
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert bp.menu.questions == []
+    assert dispatched == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_an_unknown_package_before_creating_the_branch(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    bp.package_choice = ["missing"]
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert not GitUtils.ref_exists("refs/heads/dev-selected")
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_without_a_saved_token(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+    bp.github_api.get_github_token_optional = lambda: ""
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_creates_and_publishes_a_missing_personal_branch(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is True
+
+    assert bp.menu.questions == []
+    assert GitUtils.get_current_branch() == "dev-selected"
+    assert run_git(remote, "rev-parse", "refs/heads/dev-selected") == run_git(repository, "rev-parse", "HEAD")
+    assert len(dispatched) == 1
+
+
+def test_yes_refuses_several_packages_without_package(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    for directory in ("linux-big", "linux-big-lts"):
+        (repository / directory).mkdir()
+        (repository / directory / "PKGBUILD").write_text(f"pkgname={directory}\n", encoding="utf-8")
+    run_git(repository, "add", ".")
+    run_git(repository, "commit", "-m", "packages")
+    bp.menu.choose_packages = lambda _selection: pytest.fail("--yes must not open the chooser")
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_a_missing_token_for_another_destination(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    monkeypatch.setattr(package_operations, "_missing_tokens", lambda _bp: ["big-comm"])
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert bp.menu.questions == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_a_personal_branch_without_a_name(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    run_git(repository, "config", "--local", "--unset", "gitrepo.personalBranch")
+    monkeypatch.setattr(GitUtils, "get_github_username", staticmethod(lambda: None))
+    bp.github_user_name = None
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert not GitUtils.ref_exists("refs/heads/dev-unknown")
+    assert run_git(remote, "branch", "--list", "dev-unknown") == ""
+
+
+def test_yes_refuses_a_personal_branch_origin_has_but_this_checkout_lacks(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    run_git(repository, "push", "-q", "origin", "HEAD:refs/heads/dev-selected")
+    run_git(repository, "update-ref", "-d", "refs/remotes/origin/dev-selected")
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert not GitUtils.ref_exists("refs/heads/dev-selected")
+
+
+def test_dry_run_of_a_missing_personal_branch_succeeds_and_changes_nothing(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    bp.dry_run_mode = True
+    before = run_git(repository, "for-each-ref")
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is True
+
+    assert run_git(repository, "for-each-ref") == before
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+    assert dispatched == []
+
+
+def test_yes_refuses_the_main_package_named_with_the_ones_built_against_it(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    for directory in ("linux-big", "linux-big-lts"):
+        (repository / directory).mkdir()
+        (repository / directory / "PKGBUILD").write_text(f"pkgname={directory}\n", encoding="utf-8")
+    run_git(repository, "add", ".")
+    run_git(repository, "commit", "-m", "packages")
+    bp.package_choice = ["linux-big-lts", "linux-big"]
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_a_pkgbuild_that_writes_files_when_read(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+
+    def name_that_writes(*_directory):
+        (repository / "generated.txt").write_text("written by the PKGBUILD\n", encoding="utf-8")
+        return "demo"
+
+    monkeypatch.setattr(GitUtils, "get_package_name", staticmethod(name_that_writes))
+    monkeypatch.setattr(package_operations, "commit_and_push", lambda _bp: True)
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert bp.menu.questions == []
+    assert dispatched == []
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_interactive_dry_run_asks_to_create_the_branch_once(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    bp.assume_yes = False
+    bp.dry_run_mode = True
+    bp.menu = Menu(answer=True)
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is True
+
+    assert sum("dev-selected" in str(question) for question in bp.menu.questions) == 1
+    assert not GitUtils.ref_exists("refs/heads/dev-selected")
+
+
+def test_the_build_order_is_asked_before_the_branch_is_created(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    for directory in ("linux-big", "linux-big-lts"):
+        (repository / directory).mkdir()
+        (repository / directory / "PKGBUILD").write_text(f"pkgname={directory}\n", encoding="utf-8")
+    run_git(repository, "add", ".")
+    run_git(repository, "commit", "-m", "packages")
+    bp.assume_yes = False
+    bp.package_choice = ["linux-big", "linux-big-lts"]
+
+    class DeclineTheBuildOrder(Menu):
+        def confirm(self, question, default_yes=True):
+            super().confirm(question, default_yes)
+            return "linux-big" not in str(question)
+
+    bp.menu = DeclineTheBuildOrder()
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert len(bp.menu.questions) == 1
+    assert not GitUtils.ref_exists("refs/heads/dev-selected")
+    assert run_git(remote, "branch", "--list", "dev-selected") == ""
+
+
+def test_yes_refuses_a_personal_branch_when_origin_does_not_answer(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched, branch_exists=False)
+    monkeypatch.setattr(GitUtils, "remote_branch_exists", staticmethod(lambda _branch: None))
+
+    assert package_operations.commit_and_generate_package(bp, "testing") is False
+
+    assert dispatched == []
+    assert not GitUtils.ref_exists("refs/heads/dev-selected")
+
+
+def test_origin_answering_a_longer_ref_does_not_have_the_branch(monkeypatch):
+    def ls_remote(command, **_kwargs):
+        return subprocess.CompletedProcess(
+            command, 0, stdout="abc123\trefs/heads/other/refs/heads/dev-selected\n", stderr=""
+        )
+
+    monkeypatch.setattr(package_operations.subprocess._subprocess, "run", ls_remote)
+
+    assert GitUtils.remote_branch_exists("refs/heads/dev-selected".removeprefix("refs/heads/")) is False
+
+
+def test_a_named_package_dropped_by_the_commit_is_refused(tmp_path, monkeypatch):
+    dispatched = []
+    repository, remote, bp = _testing_repository(tmp_path, monkeypatch, dispatched)
+    for directory in ("big-audio-player", "big-video-player"):
+        (repository / directory).mkdir()
+        (repository / directory / "PKGBUILD").write_text(f"pkgname={directory}\n", encoding="utf-8")
+    bp.assume_yes = False
+    bp.package_choice = ["big-video-player"]
+    assert package_operations._refuse_before_changes(bp) is False
+    (repository / "big-video-player" / "PKGBUILD").unlink()
+
+    assert package_operations._choose_package_directories(bp) is None
