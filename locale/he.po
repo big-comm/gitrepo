@@ -8549,7 +8549,7 @@ msgstr "עם --build: תיקיית החבילה לבנייה כשמאגר מכי
 # File: usr/share/gitrepo/build_package/core/build_package.py, line: 670
 #: usr/share/gitrepo/build_package/core/build_package.py:670
 msgid "--yes and --package apply only to --build."
-msgstr "האפשרויות --yes ו---package חלות רק על --build."
+msgstr "האפשרויות --yes וגם --package חלות רק על --build."
 # File: usr/share/gitrepo/build_package/core/build_package.py, line: 674
 #: usr/share/gitrepo/build_package/core/build_package.py:674
 msgid "--yes builds only testing packages."
@@ -8579,3 +8579,25 @@ msgstr "המאגר הזה בונה חבילה אחת: השמט את --package."
 #, python-brace-format
 msgid "No package directory {0} here; the packages are: {1}"
 msgstr "אין כאן תיקיית חבילה {0}; החבילות הן: {1}"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 346
+#: usr/share/gitrepo/build_package/core/package_operations.py:346
+msgid "Build them all anyway?"
+msgstr "לבנות את כולן בכל זאת?"
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 75
+#: usr/share/gitrepo/build_package/core/package_operations.py:75
+msgid "Reading the PKGBUILD changed the working tree: commit or remove the changes before building with --yes."
+msgstr "קריאת ה-PKGBUILD שינתה את עץ העבודה: בצע commit לשינויים או הסר אותם לפני בנייה עם --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 191
+#: usr/share/gitrepo/build_package/core/package_operations.py:191
+msgid "Your GitHub user name could not be found, so the personal branch has no name: run bpkg once without --yes, or set it with git config gitrepo.personalBranch."
+msgstr "שם המשתמש שלך ב-GitHub לא נמצא, ולכן לענף האישי אין שם: הפעל את bpkg פעם אחת בלי --yes, או הגדר אותו עם git config gitrepo.personalBranch."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 200
+#: usr/share/gitrepo/build_package/core/package_operations.py:200
+#, python-brace-format
+msgid "origin already has {0}, which this checkout has not fetched: synchronize before building with --yes."
+msgstr "ב-origin כבר קיים {0}, שהעותק הזה לא הוריד: בצע סנכרון לפני בנייה עם --yes."
+# File: usr/share/gitrepo/build_package/core/package_operations.py, line: 210
+#: usr/share/gitrepo/build_package/core/package_operations.py:210
+#, python-brace-format
+msgid "origin did not answer whether it has {0}; nothing was created."
+msgstr "origin לא השיב אם קיים בו {0}; שום דבר לא נוצר."

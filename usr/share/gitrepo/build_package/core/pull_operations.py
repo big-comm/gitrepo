@@ -41,17 +41,6 @@ class PullPreview:
     changes: tuple[tuple[str, str], ...]
 
 
-def _remote_branch_exists(branch: str) -> bool:
-    result = subprocess.run_git(
-        ["git", "ls-remote", "--exit-code", "--heads", "origin", f"refs/heads/{branch}"],
-        capture_output=True,
-        text=True,
-        check=False,
-        intent="ordinary",
-    )
-    return result.returncode == 0 and bool(result.stdout.strip())
-
-
 def _revision(*arguments: str) -> str:
     result = subprocess.run_git(
         ["git", *arguments],
@@ -317,7 +306,7 @@ def pull_latest(build_package_instance) -> bool:
         return False
 
     branch = GitUtils.get_current_branch()
-    if not branch or not _remote_branch_exists(branch):
+    if not branch or not GitUtils.remote_branch_exists(branch):
         bp.logger.log("yellow", _("The current branch has no matching branch on origin."))
         return False
 
