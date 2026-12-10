@@ -39,12 +39,12 @@ Build Package is where release work starts. Open it in a repository and it shows
 
 With it, you can:
 
-- review modified files and publish a typed commit, with an automatic version bump when you want one;
+- review modified files and publish a typed commit;
 - download remote changes while keeping your local work, and resolve conflicts through guided choices;
 - **see whether your branch is in `main`**: your branch and `main`, on this computer and on GitHub, each compared with `origin/main`;
 - **synchronize after a pull request**: one click fetches `origin` and brings your branch, its copy on GitHub, and your local `main` to the same commit. It only fast-forwards; nothing is merged, and commits that exist only in your local `main` are kept in a backup branch first;
 - create, switch, rename, delete, and clean up branches, and open pull requests, with an optional auto-merge that synchronizes afterwards;
-- start package workflows for the testing, stable, and extra repositories, or build a package straight from the AUR;
+- start package workflows for the testing, stable, and extra repositories, or build a package straight from the AUR; a stable or extra package raises the version, lists it in the AppStream metainfo and tags it `vX.Y.Z`;
 - clean up workflow runs and tags behind explicit confirmations;
 - keep GitHub tokens in the system keyring through libsecret.
 

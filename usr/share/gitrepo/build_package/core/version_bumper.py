@@ -5,21 +5,38 @@
 # All rights reserved.
 #
 
+import dataclasses
+import datetime
 import os
 import re
 import stat
+import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
 
 from gitrepo.common import child_process as subprocess
 from gitrepo.common.atomic_file import AtomicWriteError, atomic_write_text
 
 from .git_utils import GitUtils
+from .metainfo_release import with_release
 from gitrepo.common.translation import _
 
 
 @dataclass(frozen=True)
+class FileChange:
+    """The new content of one repository file."""
+
+    file_path: str
+    relative_path: str
+    content: str
+
+
+@dataclass(frozen=True)
 class VersionBump:
-    """A prepared APP_VERSION change, reviewable before anything is written."""
+    """A prepared APP_VERSION change, reviewable before anything is written.
+
+    `metainfo` lists the AppStream files that gain the new version as their
+    newest release, so software centers show the version the program reports.
+    """
 
     file_path: str
     relative_path: str
@@ -28,6 +45,11 @@ class VersionBump:
     bump_level: str
     content: str
     commit_count: int = 0
+    metainfo: tuple[FileChange, ...] = ()
+
+    @property
+    def relative_paths(self) -> list[str]:
+        return [self.relative_path, *(change.relative_path for change in self.metainfo)]
 
 
 def _extract_commit_metadata(commit_message: str, explicit_type=None):
@@ -339,16 +361,6 @@ def _bump_entry(entry, bump_level: str, commit_count: int = 0) -> VersionBump | 
     )
 
 
-def plan_version_bump(bp, commit_message: str, explicit_type=None) -> VersionBump | None:
-    """Prepare the APP_VERSION change without touching the working tree."""
-    commit_type, breaking_change = _extract_commit_metadata(commit_message, explicit_type)
-    bump_level = _infer_bump_level(commit_type, breaking_change)
-    if not bump_level:
-        return None
-    entry = _writable_version_entry(bp)
-    return _bump_entry(entry, bump_level) if entry else None
-
-
 # Matches a diff line that sets APP_VERSION to a literal, as `git log -G` (POSIX ERE) reads it.
 _VERSION_CHANGE_PICKAXE = r"""APP_VERSION[^=;]*=[[:space:]]*["'][0-9]+\.[0-9]+\.[0-9]+["']"""
 _BUMP_LEVEL_RANK = {"patch": 0, "minor": 1, "major": 2}
@@ -378,12 +390,12 @@ def _messages_since_version_change(repo_root: str, relative_path: str) -> list[s
     return [message.strip() for message in since.stdout.split("\0") if message.strip()]
 
 
-def plan_release_bump(bp) -> VersionBump | None:
-    """Prepare the bump a package needs when commits landed after APP_VERSION last changed.
+def plan_release_bump(bp, today: datetime.date | None = None) -> VersionBump | None:
+    """Prepare the bump a published package needs when commits landed after APP_VERSION last changed.
 
-    Commits made outside gitrepo's commit flow (pull requests, other tools) never
-    reach plan_version_bump; the package build is the point every change passes.
-    An untyped commit counts as a patch.
+    The commit types since that change decide the level, wherever the commits
+    came from (gitrepo, pull requests, other tools); an untyped commit counts as
+    a patch.
     """
     entry = _writable_version_entry(bp)
     if not entry:
@@ -395,21 +407,107 @@ def plan_release_bump(bp) -> VersionBump | None:
         return None
     levels = [_infer_bump_level(*_extract_commit_metadata(message)) or "patch" for message in messages]
     bump_level = max(levels, key=_BUMP_LEVEL_RANK.__getitem__)
-    return _bump_entry(entry, bump_level, commit_count=len(messages))
+    plan = _bump_entry(entry, bump_level, commit_count=len(messages))
+    if plan is None:
+        return None
+    release_date = (today or datetime.date.today()).isoformat()
+    metainfo = _metainfo_changes(bp, repo_root, plan.new_version, release_date)
+    return dataclasses.replace(plan, metainfo=metainfo)
+
+
+def app_version_at(bp, commit: str) -> str | None:
+    """The repository's own APP_VERSION as *commit* records it, or None when unclear.
+
+    The working tree can hold a bump that was never committed; a tag must name
+    what the commit it points at reports.
+    """
+    file_path, _content, _match = _locate_app_version_entry(bp)
+    if not file_path:
+        return None
+    repo_root = os.path.realpath(bp.repo_path or GitUtils.get_repo_root_path())
+    relative_path = os.path.relpath(os.path.realpath(file_path), repo_root)
+    recorded = subprocess.run_git(
+        ["git", "show", f"{commit}:{relative_path}"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+        intent="ordinary",
+    )
+    if recorded.returncode != 0:
+        return None
+    match = _app_version_pattern().search(recorded.stdout)
+    return match.group(3) if match else None
+
+
+_METAINFO_PATHSPECS = ("*.metainfo.xml", "*.appdata.xml", "*.metainfo.xml.in", "*.appdata.xml.in")
+
+
+def _tracked_metainfo(repo_root: str) -> list[str]:
+    result = subprocess.run_git(
+        ["git", "ls-files", "-z", "--", *_METAINFO_PATHSPECS],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+        intent="ordinary",
+    )
+    if result.returncode != 0:
+        return []
+    return sorted(path for path in result.stdout.split("\0") if path)
+
+
+def _metainfo_changes(bp, repo_root: str, version: str, release_date: str) -> tuple[FileChange, ...]:
+    changes = []
+    for relative_path in _tracked_metainfo(repo_root):
+        resolved = _writable_repository_file(os.path.join(repo_root, relative_path), repo_root)
+        if not resolved:
+            if bp.logger:
+                bp.logger.log(
+                    "yellow",
+                    _("{0} was left without the new release: {1}").format(
+                        relative_path, _("not a regular file inside the repository")
+                    ),
+                )
+            continue
+        try:
+            with open(resolved, "r", encoding="utf-8") as source:
+                content = source.read()
+            ElementTree.fromstring(content)
+        except (OSError, UnicodeDecodeError, ElementTree.ParseError) as error:
+            if bp.logger:
+                bp.logger.log(
+                    "yellow",
+                    _("{0} was left without the new release: {1}").format(relative_path, error),
+                )
+            continue
+        updated = with_release(content, version, release_date)
+        if updated is not None:
+            changes.append(FileChange(resolved, relative_path, updated))
+    return tuple(changes)
 
 
 def publish_version_bump(bp, plan: VersionBump) -> bool:
-    """Write the prepared bump atomically, keeping the file's own permissions."""
-    try:
-        mode = stat.S_IMODE(os.stat(plan.file_path).st_mode)
-        atomic_write_text(plan.file_path, plan.content, mode=mode)
-    except (OSError, AtomicWriteError) as exc:
-        if bp.logger:
-            bp.logger.log(
-                "red",
-                _("Could not update APP_VERSION ({0}). Reason: {1}").format(plan.relative_path, exc),
-            )
-        return False
+    """Write every file of the prepared bump, or none of them.
+
+    Each file is replaced atomically with its own permissions; a failure puts
+    back the files already written, so no half-bumped tree is left to commit.
+    """
+    changes = [FileChange(plan.file_path, plan.relative_path, plan.content), *plan.metainfo]
+    written = []
+    for change in changes:
+        try:
+            with open(change.file_path, "r", encoding="utf-8") as source:
+                original = source.read()
+            mode = stat.S_IMODE(os.stat(change.file_path).st_mode)
+            atomic_write_text(change.file_path, change.content, mode=mode)
+        except (OSError, UnicodeDecodeError, AtomicWriteError) as exc:
+            for done, content, done_mode in reversed(written):
+                atomic_write_text(done.file_path, content, mode=done_mode)
+            if bp.logger:
+                bp.logger.log("red", _("Could not update {0}: {1}").format(change.relative_path, exc))
+            return False
+        written.append((change, original, mode))
 
     if bp.logger:
         bp.logger.log(
@@ -418,12 +516,6 @@ def publish_version_bump(bp, plan: VersionBump) -> bool:
                 plan.current_version, plan.new_version, plan.bump_level, plan.relative_path
             ),
         )
+        for change in plan.metainfo:
+            bp.logger.log("green", _("Release {0} listed in {1}").format(plan.new_version, change.relative_path))
     return True
-
-
-def apply_auto_version_bump(bp, commit_message: str, explicit_type=None):
-    """Plan and publish the bump in one step; returns the new version or None."""
-    plan = plan_version_bump(bp, commit_message, explicit_type)
-    if not plan or not publish_version_bump(bp, plan):
-        return None
-    return plan.new_version

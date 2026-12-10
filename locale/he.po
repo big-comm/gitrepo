@@ -2920,11 +2920,6 @@ msgstr "גרסת חבילה וערכי ברירת מחדל"
 msgid "Update the package version automatically"
 msgstr "לעדכן את גרסת החבילה באופן אוטומטי"
 # File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line:
-# 263
-#: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:263
-msgid "When publishing a typed commit, calculate the next version from the selected change type."
-msgstr "בעת פרסום התחייבות מוקלדת, לחשב את הגרסה הבאה מתוך סוג השינוי שנבחר."
-# File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line:
 # 269
 #: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:269
 msgid "Reset all Build Package settings"
@@ -4195,11 +4190,6 @@ msgstr ""
 #: usr/share/gitrepo/build_package/core/version_bumper.py:310
 msgid "APP_VERSION constant not found. Skipping automatic version bump."
 msgstr "הקבוע APP_VERSION לא נמצא. מדלגים על העלאת גרסה אוטומטית."
-# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 288
-#: usr/share/gitrepo/build_package/core/version_bumper.py:349
-#, python-brace-format
-msgid "Could not update APP_VERSION ({0}). Reason: {1}"
-msgstr "לא ניתן לעדכן את APP_VERSION ({0}). סיבה: {1}"
 # File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 295
 #: usr/share/gitrepo/build_package/core/version_bumper.py:356
 #, python-brace-format
@@ -5633,15 +5623,15 @@ msgid ""
 "Commands: git add -A → git commit -m \"MESSAGE\" → git push -u origin BRANCH\n"
 "Branch: {0}\n"
 "Message: {1}\n"
-"{2}Files:\n"
-"{3}"
+"Files:\n"
+"{2}"
 msgstr ""
 "לפרסם שינויים אלה?\n"
 "פקודות: git add -A → git commit -m \"MESSAGE\" → git push -u origin BRANCH\n"
 "סניף: {0}\n"
 "הודעה: {1}\n"
-"{2}קבצים:\n"
-"{3}"
+"קבצים:\n"
+"{2}"
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 93
 #: usr/share/gitrepo/build_package/core/commit_operations.py:93
 #, python-brace-format
@@ -5651,21 +5641,16 @@ msgid ""
 "Nothing is pushed; origin/BRANCH stays unchanged.\n"
 "Branch: {0}\n"
 "Message: {1}\n"
-"{2}Files:\n"
-"{3}"
+"Files:\n"
+"{2}"
 msgstr ""
 "לבצע commit לשינויים אלה מקומית?\n"
 "פקודות: git add -A → git commit -m \"MESSAGE\"\n"
 "שום דבר לא נדחף; origin/BRANCH נשאר ללא שינוי.\n"
 "סניף: {0}\n"
 "הודעה: {1}\n"
-"{2}קבצים:\n"
-"{3}"
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 111
-#: usr/share/gitrepo/build_package/core/commit_operations.py:123
-#, python-brace-format
-msgid "Version: {0} → {1} ({2}) in {3}\n"
-msgstr "גרסה: {0} → {1} ({2}) ב-{3}\n"
+"קבצים:\n"
+"{2}"
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 124
 #: usr/share/gitrepo/build_package/core/commit_operations.py:136
 msgid "No changed paths detected"
@@ -5741,10 +5726,6 @@ msgstr "אפשרות זו זמינה רק במאגרי Git."
 #: usr/share/gitrepo/build_package/core/commit_operations.py:296
 msgid "Dry run completed; no files or refs were changed."
 msgstr "הבדיקה הושלמה ללא שינוי קבצים או הפניות."
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 280
-#: usr/share/gitrepo/build_package/core/commit_operations.py:302
-msgid "Publication stopped because the reviewed version bump could not be written."
-msgstr "הפרסום הופסק מכיוון שלא ניתן היה לכתוב את הגרסה שנבדקה."
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 290
 #: usr/share/gitrepo/build_package/core/commit_operations.py:312
 msgid "Could not create or select the target branch."
@@ -8585,7 +8566,7 @@ msgid ""
 "Bump the version for this package?\n"
 "Version: {0} → {1} ({2}) in {3}\n"
 "Commits since the last version change: {4}\n"
-"Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+"Command: git commit -m \"chore: bump version to {1}\" -- {5}"
 msgstr ""
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:57
@@ -8742,3 +8723,74 @@ msgstr "ב-origin כבר קיים {0}, שהעותק הזה לא הוריד: בצ
 #, python-brace-format
 msgid "origin did not answer whether it has {0}; nothing was created."
 msgstr "origin לא השיב אם קיים בו {0}; שום דבר לא נוצר."
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:449 usr/share/gitrepo/build_package/core/version_bumper.py:462
+#, python-brace-format
+msgid "{0} was left without the new release: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:450
+msgid "not a regular file inside the repository"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:489
+#, python-brace-format
+msgid "Could not update {0}: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:501
+#, python-brace-format
+msgid "Release {0} listed in {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:134
+#, python-brace-format
+msgid "New release in: {0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:35
+#, python-brace-format
+msgid "origin did not answer whether it has the tag {0}: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:39
+#, python-brace-format
+msgid "Tag {0} already exists on origin."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:43
+#, python-brace-format
+msgid "origin/{0} could not be read, so no release tag was created."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:47
+#, python-brace-format
+msgid ""
+"Tag this release?\n"
+"Tag: {0}\n"
+"Commit: {1} (origin/{2})\n"
+"Commands: git tag -a {0} -m \"Version {3}\" {1} → git push origin refs/tags/{0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:55
+msgid "Release tag skipped."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:60
+#, python-brace-format
+msgid "The tag {0} could not be created: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:67
+#, python-brace-format
+msgid "The tag {0} could not be pushed: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:69
+#, python-brace-format
+msgid "Tag {0} published."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:293
+msgid "When a stable or extra package is published, raise the version from the commits since the last one and list it in the AppStream metainfo."
+msgstr ""

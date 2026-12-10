@@ -20,6 +20,7 @@ from .config import DESTINATION_NAMES, VALID_BRANCHES
 from .github_api import GitHubAPI
 from .token_store import TokenStore
 from .repository_lock import journey
+from .release_tag import tag_release
 from .version_bumper import plan_release_bump, publish_version_bump
 
 
@@ -105,9 +106,11 @@ def _commit_pending_changes(bp, commit_message: str | None) -> bool:
 
 
 def _commit_release_bump(bp) -> bool:
-    """Give the package a new APP_VERSION when commits landed after the last one.
+    """Give a published package a new APP_VERSION when commits landed after the last one.
 
-    Returns False only when an approved bump could not be written or committed.
+    The same commit lists the version as the newest release of the repository's
+    AppStream metainfo. Returns False only when an approved bump could not be
+    written or committed.
     """
     if not bp.settings.get("auto_version_bump", True):
         return True
@@ -118,14 +121,19 @@ def _commit_release_bump(bp) -> bool:
         "Bump the version for this package?\n"
         "Version: {0} → {1} ({2}) in {3}\n"
         "Commits since the last version change: {4}\n"
-        'Command: git commit -m "chore: bump version to {1}" -- {3}'
+        'Command: git commit -m "chore: bump version to {1}" -- {5}'
     ).format(
         plan.current_version,
         plan.new_version,
         plan.bump_level,
         display_path(plan.relative_path),
         plan.commit_count,
+        " ".join(display_path(path) for path in plan.relative_paths),
     )
+    if plan.metainfo:
+        question += "\n" + _("New release in: {0}").format(
+            ", ".join(display_path(change.relative_path) for change in plan.metainfo)
+        )
     if not bp.menu.confirm(StructuredConfirmation(question), default_yes=True):
         bp.logger.log("yellow", _("Version kept at {0}.").format(plan.current_version))
         return True
@@ -135,7 +143,15 @@ def _commit_release_bump(bp) -> bool:
     if not publish_version_bump(bp, plan):
         return False
     commit = subprocess.run_git(
-        ["git", "commit", "-m", f"chore: bump version to {plan.new_version}", "--", plan.file_path],
+        [
+            "git",
+            "commit",
+            "-m",
+            f"chore: bump version to {plan.new_version}",
+            "--",
+            plan.file_path,
+            *(change.file_path for change in plan.metainfo),
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -507,7 +523,9 @@ def commit_and_generate_package(build_package_instance, branch_type, commit_mess
         return False
     if not _commit_pending_changes(bp, commit_message):
         return False
-    if not _commit_release_bump(bp):
+    # A testing package is told apart by its date; the version moves only when
+    # a package is published, so it names what users actually received.
+    if branch_type != "testing" and not _commit_release_bump(bp):
         return False
 
     package_directories = _choose_package_directories(bp)
@@ -542,7 +560,12 @@ def commit_and_generate_package(build_package_instance, branch_type, commit_mess
         return False
     success = _trigger_package_workflow(bp, package_name, branch_type, working_branch, tmate_option, package_directory)
     bp.logger.log("green" if success else "red", _("Package workflow started.") if success else _("Workflow failed."))
-    return success
+    return success and _tag_published_release(bp, branch_type, working_branch)
+
+
+def _tag_published_release(bp, branch_type: str, working_branch: str) -> bool:
+    """Every build but testing publishes the default branch, so it gets the version tag."""
+    return branch_type == "testing" or tag_release(bp, working_branch)
 
 
 def _generate_several_packages(bp, packages, branch_type, working_branch, tmate_option):
@@ -581,7 +604,7 @@ def _generate_several_packages(bp, packages, branch_type, working_branch, tmate_
         bp.logger.log("green", _("Package workflows started: {0}").format(", ".join(triggered)))
     if failed:
         bp.logger.log("red", _("Package workflows that failed: {0}").format(", ".join(failed)))
-    return not failed
+    return not failed and _tag_published_release(bp, branch_type, working_branch)
 
 
 def _conflicted_paths() -> list[str]:

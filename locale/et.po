@@ -2934,11 +2934,6 @@ msgstr "Paketi versioon ja vaikeväärtused"
 msgid "Update the package version automatically"
 msgstr "Uuenda paketi versiooni automaatselt"
 # File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line:
-# 263
-#: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:263
-msgid "When publishing a typed commit, calculate the next version from the selected change type."
-msgstr "Tüübikohase kohustuse avaldamisel arvuta järgmine versioon valitud muudatuse tüübi alusel."
-# File: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py, line:
 # 269
 #: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:269
 msgid "Reset all Build Package settings"
@@ -4210,11 +4205,6 @@ msgstr ""
 #: usr/share/gitrepo/build_package/core/version_bumper.py:310
 msgid "APP_VERSION constant not found. Skipping automatic version bump."
 msgstr "APP_VERSION konstanti ei leitud. Automaatne versiooni tõstmine jäetud vahele."
-# File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 288
-#: usr/share/gitrepo/build_package/core/version_bumper.py:349
-#, python-brace-format
-msgid "Could not update APP_VERSION ({0}). Reason: {1}"
-msgstr "APP_VERSION ({0}) uuendamine ebaõnnestus. Põhjus: {1}"
 # File: usr/share/gitrepo/build_package/core/version_bumper.py, line: 295
 #: usr/share/gitrepo/build_package/core/version_bumper.py:356
 #, python-brace-format
@@ -5649,15 +5639,15 @@ msgid ""
 "Commands: git add -A → git commit -m \"MESSAGE\" → git push -u origin BRANCH\n"
 "Branch: {0}\n"
 "Message: {1}\n"
-"{2}Files:\n"
-"{3}"
+"Files:\n"
+"{2}"
 msgstr ""
 "Kas avaldada need muudatused?\n"
 "Käsud: git add -A → git commit -m \"MESSAGE\" → git push -u origin BRANCH\n"
 "Haru: {0}\n"
 "Sõnum: {1}\n"
-"{2}Failid:\n"
-"{3}"
+"Failid:\n"
+"{2}"
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 93
 #: usr/share/gitrepo/build_package/core/commit_operations.py:93
 #, python-brace-format
@@ -5667,21 +5657,16 @@ msgid ""
 "Nothing is pushed; origin/BRANCH stays unchanged.\n"
 "Branch: {0}\n"
 "Message: {1}\n"
-"{2}Files:\n"
-"{3}"
+"Files:\n"
+"{2}"
 msgstr ""
 "Kas kinnistada need muudatused lokaalselt?\n"
 "Käsud: git add -A → git commit -m \"MESSAGE\"\n"
 "Midagi ei tõugata; origin/BRANCH jääb muutmata.\n"
 "Haru: {0}\n"
 "Sõnum: {1}\n"
-"{2}Failid:\n"
-"{3}"
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 111
-#: usr/share/gitrepo/build_package/core/commit_operations.py:123
-#, python-brace-format
-msgid "Version: {0} → {1} ({2}) in {3}\n"
-msgstr "Versioon: {0} → {1} ({2}) asukohas {3}\n"
+"Failid:\n"
+"{2}"
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 124
 #: usr/share/gitrepo/build_package/core/commit_operations.py:136
 msgid "No changed paths detected"
@@ -5759,10 +5744,6 @@ msgstr "See valik on saadaval ainult Git-repositooriumides."
 #: usr/share/gitrepo/build_package/core/commit_operations.py:296
 msgid "Dry run completed; no files or refs were changed."
 msgstr "Kuivkäik lõpetatud; ühtegi faili ega viidet muudetud."
-# File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 280
-#: usr/share/gitrepo/build_package/core/commit_operations.py:302
-msgid "Publication stopped because the reviewed version bump could not be written."
-msgstr "Avaldamine peatati, sest ülevaadatud versioonihüpet ei õnnestunud kirjutada."
 # File: usr/share/gitrepo/build_package/core/commit_operations.py, line: 290
 #: usr/share/gitrepo/build_package/core/commit_operations.py:312
 msgid "Could not create or select the target branch."
@@ -8612,7 +8593,7 @@ msgid ""
 "Bump the version for this package?\n"
 "Version: {0} → {1} ({2}) in {3}\n"
 "Commits since the last version change: {4}\n"
-"Command: git commit -m \"chore: bump version to {1}\" -- {3}"
+"Command: git commit -m \"chore: bump version to {1}\" -- {5}"
 msgstr ""
 
 #: usr/share/gitrepo/build_package/core/package_operations.py:57
@@ -8769,3 +8750,74 @@ msgstr "origin sisaldab juba haru {0}, mida see koopia pole alla laadinud: sünk
 #, python-brace-format
 msgid "origin did not answer whether it has {0}; nothing was created."
 msgstr "origin ei vastanud, kas tal on haru {0}; midagi ei loodud."
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:449 usr/share/gitrepo/build_package/core/version_bumper.py:462
+#, python-brace-format
+msgid "{0} was left without the new release: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:450
+msgid "not a regular file inside the repository"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:489
+#, python-brace-format
+msgid "Could not update {0}: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/version_bumper.py:501
+#, python-brace-format
+msgid "Release {0} listed in {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/package_operations.py:134
+#, python-brace-format
+msgid "New release in: {0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:35
+#, python-brace-format
+msgid "origin did not answer whether it has the tag {0}: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:39
+#, python-brace-format
+msgid "Tag {0} already exists on origin."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:43
+#, python-brace-format
+msgid "origin/{0} could not be read, so no release tag was created."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:47
+#, python-brace-format
+msgid ""
+"Tag this release?\n"
+"Tag: {0}\n"
+"Commit: {1} (origin/{2})\n"
+"Commands: git tag -a {0} -m \"Version {3}\" {1} → git push origin refs/tags/{0}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:55
+msgid "Release tag skipped."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:60
+#, python-brace-format
+msgid "The tag {0} could not be created: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:67
+#, python-brace-format
+msgid "The tag {0} could not be pushed: {1}"
+msgstr ""
+
+#: usr/share/gitrepo/build_package/core/release_tag.py:69
+#, python-brace-format
+msgid "Tag {0} published."
+msgstr ""
+
+#: usr/share/gitrepo/build_package/gui/widgets/settings_widgets.py:293
+msgid "When a stable or extra package is published, raise the version from the commits since the last one and list it in the AppStream metainfo."
+msgstr ""

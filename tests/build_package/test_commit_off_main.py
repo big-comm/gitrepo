@@ -43,7 +43,6 @@ def _context(repository, menu):
         settings={"auto_version_bump": False},
         repo_path=str(repository),
         github_user_name="narayans",
-        last_commit_type=None,
     )
 
 
