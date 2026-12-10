@@ -632,6 +632,12 @@ grep -q COMMUNITY_TESTING {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo 
 grep -q swap_mesa {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support the {self.mesa} video driver yet." >&2; exit 1; }}
 """)
 
+        if self.kernel == "big-lts":
+            # An engine older than big-lts refuses the selector after the setup.
+            parts.append(f"""
+grep -q '^        big-lts)' {_CONTAINER_ENGINE}/build-iso/build-iso.sh || {{ echo "The build engine in $ENGINE_REPO does not support the Big LTS kernel yet." >&2; exit 1; }}
+""")
+
         if self.secureboot:
             # An engine older than SECUREBOOT ignores it and builds an unsigned loader.
             parts.append(f"""

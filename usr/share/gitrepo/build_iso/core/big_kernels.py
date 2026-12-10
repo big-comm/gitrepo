@@ -60,5 +60,5 @@ def local_kernel_choices(current: str, series: tuple[str, ...]) -> list[str]:
 
     big follows the current series, so that series is not offered twice.
     """
-    others = [kernel for kernel in VALID_KERNELS if kernel != "big"]
-    return ["big", *(selector for selector in series if selector != current), *others]
+    others = [kernel for kernel in VALID_KERNELS if kernel not in ("big-lts", "big")]
+    return ["big-lts", "big", *(selector for selector in series if selector != current), *others]
