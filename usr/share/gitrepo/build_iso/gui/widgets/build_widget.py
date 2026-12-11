@@ -232,9 +232,10 @@ class BuildWidget(Gtk.Box):
                 _(
                     "Big is the BigLinux kernel, from the BigLinux repositories, with a scheduler tuned for "
                     "desktop responsiveness. Big LTS, the default for BigLinux and BigCommunity, keeps its "
-                    "long-term series for the whole year; Big follows the current series. LTS receives "
-                    "long-term fixes. Latest supports very recent hardware but changes faster, and Old LTS "
-                    "helps on older machines."
+                    "long-term series for the whole year; Big follows the current series. The Manjaro kernels "
+                    "boot without Big Secure Boot: Manjaro LTS receives long-term fixes, Manjaro Latest "
+                    "supports very recent hardware but changes faster, and Manjaro Old LTS helps on older "
+                    "machines."
                 ),
             )
         )
