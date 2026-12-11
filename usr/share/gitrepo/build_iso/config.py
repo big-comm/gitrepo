@@ -68,9 +68,9 @@ VALID_KERNELS = ["big-lts", "big", "lts", "latest", "oldlts"]
 KERNEL_DISPLAY_NAMES = {
     "big-lts": _("Big LTS (Recommended)"),
     "big": _("Big"),
-    "lts": _("LTS"),
-    "latest": _("Latest"),
-    "oldlts": _("Old LTS"),
+    "lts": _("Manjaro LTS"),
+    "latest": _("Manjaro Latest"),
+    "oldlts": _("Manjaro Old LTS"),
 }
 DEFAULT_KERNEL = VALID_KERNELS[0]
 # One series of the Big kernel, named after its package: big73 is linux-big73.
