@@ -97,13 +97,21 @@ def test_unreadable_database_raises(repositories):
 
 
 def test_current_series_offered_once():
-    assert big_kernels.local_kernel_choices("big72", ("big72", "big73")) == ["big", "big73", "lts", "latest", "oldlts"]
+    assert big_kernels.local_kernel_choices("big72", ("big72", "big73")) == [
+        "big-lts",
+        "big",
+        "big73",
+        "lts",
+        "latest",
+        "oldlts",
+    ]
 
 
 @pytest.mark.parametrize(
     "kernel,current,name",
     [
-        ("big", "big72", "Big 7.2 (Recommended)"),
+        ("big", "big72", "Big 7.2"),
+        ("big-lts", "big72", KERNEL_DISPLAY_NAMES["big-lts"]),
         ("big", "", KERNEL_DISPLAY_NAMES["big"]),
         ("big73", "", "Big 7.3"),
         ("big710", "", "Big 7.10"),
@@ -125,11 +133,17 @@ def test_kernel_option_takes_series(value, accepted):
 
 def test_terminal_offers_big_series(repositories):
     builder = SimpleNamespace(
-        menu=Menu(1), build_mode=BUILD_MODE_LOCAL, kernel="", branches={"biglinux": "testing"}, logger=Logger()
+        menu=Menu(2), build_mode=BUILD_MODE_LOCAL, kernel="", branches={"biglinux": "testing"}, logger=Logger()
     )
 
     assert cli.BuildISO.get_kernel(builder) is True
-    assert builder.menu.options[:-1] == ["Big 7.2 (Recommended)", "Big 7.3", "Big 7.4", *OTHER_KERNELS]
+    assert builder.menu.options[:-1] == [
+        KERNEL_DISPLAY_NAMES["big-lts"],
+        "Big 7.2",
+        "Big 7.3",
+        "Big 7.4",
+        *OTHER_KERNELS,
+    ]
     assert builder.kernel == "big73"
 
 
@@ -141,7 +155,7 @@ def test_terminal_without_repositories_offers_big(monkeypatch):
     builder = SimpleNamespace(menu=Menu(), build_mode=BUILD_MODE_LOCAL, kernel="", branches={}, logger=Logger())
 
     assert cli.BuildISO.get_kernel(builder) is True
-    assert builder.menu.options[:-1] == [KERNEL_DISPLAY_NAMES["big"], *OTHER_KERNELS]
+    assert builder.menu.options[:-1] == [KERNEL_DISPLAY_NAMES["big-lts"], KERNEL_DISPLAY_NAMES["big"], *OTHER_KERNELS]
     assert builder.logger.messages[0][0] == "yellow"
 
 
@@ -170,10 +184,10 @@ def test_terminal_refuses_remote_big_kernel(kernel):
     assert "--kernel" in builder.logger.messages[0][1]
 
 
-def test_fresh_settings_default_to_big(tmp_path):
+def test_fresh_settings_default_to_big_lts(tmp_path):
     settings = Settings(config_file=str(tmp_path / "settings.json"))
 
-    assert (settings.kernel, settings.mesa) == ("big", "big")
+    assert (settings.kernel, settings.mesa) == ("big-lts", "big")
 
 
 def test_video_driver_is_remembered(tmp_path):
@@ -193,7 +207,7 @@ def test_saved_kernel_survives_new_default(tmp_path):
     assert (settings.kernel, settings.mesa) == ("lts", "big")
 
 
-@pytest.mark.parametrize("pick,secureboot", [(0, False), (1, True)])
+@pytest.mark.parametrize("pick,secureboot", [(0, True), (1, False)])
 def test_terminal_secureboot_choice(pick, secureboot):
     builder = SimpleNamespace(menu=Menu(pick), kernel="big73", secureboot=False)
 
@@ -209,5 +223,5 @@ def test_terminal_secureboot_skipped_without_big():
     assert builder.secureboot is False
 
 
-def test_fresh_settings_leave_secureboot_off(tmp_path):
-    assert Settings(config_file=str(tmp_path / "settings.json")).secureboot is False
+def test_fresh_settings_turn_secureboot_on(tmp_path):
+    assert Settings(config_file=str(tmp_path / "settings.json")).secureboot is True

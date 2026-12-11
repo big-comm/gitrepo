@@ -213,7 +213,7 @@ def test_big_defaults_reach_engine(tmp_path):
     builder = _builder(tmp_path, distroname="biglinux", iso_profiles_repo="https://github.com/biglinux/iso-profiles")
 
     env = _env(builder)
-    assert env["KERNEL"] == "big"
+    assert env["KERNEL"] == "big-lts"
     assert env["MESA"] == "big"
     # An engine that predates MESA would keep Manjaro's mesa without a word.
     script = builder._build_setup_script()
@@ -270,3 +270,23 @@ def test_secureboot_off_unless_big_kernel(tmp_path, kernel, requested):
 
     assert _env(builder)["SECUREBOOT"] == "false"
     assert "Secure Boot" not in builder._build_setup_script()
+
+
+@pytest.mark.parametrize(
+    "engine,supported",
+    [
+        ('    case "$KERNEL" in\n        big-lts)\n            KERNEL_META=linux-big-lts\n', True),
+        ('    case "$KERNEL" in\n        big)\n', False),
+    ],
+)
+def test_big_lts_guard_detects_engine(tmp_path, engine, supported):
+    checkout = tmp_path / "engine"
+    (checkout / "build-iso").mkdir(parents=True)
+    (checkout / "build-iso" / "build-iso.sh").write_text(engine, encoding="utf-8")
+    script = _builder(tmp_path, kernel="big-lts", secureboot=False)._build_setup_script()
+    guard = next(line for line in script.splitlines() if "Big LTS" in line)
+    guard = guard.replace("/root/gitrepo-build/iso-profiles", str(checkout))
+
+    proc = subprocess.run(["bash", "-c", guard], check=False, capture_output=True, text=True)
+
+    assert (proc.returncode == 0) is supported, proc.stderr

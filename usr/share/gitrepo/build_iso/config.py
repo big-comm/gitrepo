@@ -64,9 +64,10 @@ def edition_display_name(edition: str) -> str:
 
 
 # Kernel options, the default first
-VALID_KERNELS = ["big", "lts", "latest", "oldlts"]
+VALID_KERNELS = ["big-lts", "big", "lts", "latest", "oldlts"]
 KERNEL_DISPLAY_NAMES = {
-    "big": _("Big (Recommended)"),
+    "big-lts": _("Big LTS (Recommended)"),
+    "big": _("Big"),
     "lts": _("LTS"),
     "latest": _("Latest"),
     "oldlts": _("Old LTS"),
@@ -82,7 +83,7 @@ def kernel_display_name(kernel: str, current_big: str = "") -> str:
     current_big is the series big resolves to, when it is known.
     """
     if kernel == "big" and current_big:
-        return _("Big {0} (Recommended)").format(_big_series_version(current_big))
+        return _("Big {0}").format(_big_series_version(current_big))
     if kernel in KERNEL_DISPLAY_NAMES:
         return KERNEL_DISPLAY_NAMES[kernel]
     if BIG_SERIES.fullmatch(kernel):

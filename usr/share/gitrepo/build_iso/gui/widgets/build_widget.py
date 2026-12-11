@@ -231,7 +231,8 @@ class BuildWidget(Gtk.Box):
                 _("Which kernel to choose"),
                 _(
                     "Big is the BigLinux kernel, from the BigLinux repositories, with a scheduler tuned for "
-                    "desktop responsiveness; it is the default for BigLinux and BigCommunity. LTS receives "
+                    "desktop responsiveness. Big LTS, the default for BigLinux and BigCommunity, keeps its "
+                    "long-term series for the whole year; Big follows the current series. LTS receives "
                     "long-term fixes. Latest supports very recent hardware but changes faster, and Old LTS "
                     "helps on older machines."
                 ),
@@ -640,6 +641,9 @@ class BuildWidget(Gtk.Box):
         self._kernel_keys = local_kernel_choices(current, series)
         self.kernel_row.set_model(Gtk.StringList.new([kernel_display_name(key, current) for key in self._kernel_keys]))
         for kernel in (self._wanted_kernel, selected, DEFAULT_KERNEL):
+            # The current series is offered as Big, which follows it.
+            if kernel == current:
+                kernel = "big"
             if kernel in self._kernel_keys:
                 self.kernel_row.set_selected(self._kernel_keys.index(kernel))
                 break
